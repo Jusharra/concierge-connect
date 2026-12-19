@@ -1,7 +1,6 @@
-import { ReactNode } from "react";
+﻿import { ReactNode } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
-import StickyCallButton from "../ui/StickyCallButton";
 import CookieConsent from "../ui/CookieConsent";
 
 interface LayoutProps {
@@ -16,7 +15,6 @@ const Layout = ({ children }: LayoutProps) => {
         {children}
       </main>
       <Footer />
-      <StickyCallButton />
       <CookieConsent />
     </div>
   );
