@@ -90,21 +90,21 @@ export const offerImages: Record<string, string> = {
 
 // Placeholder listings (preview builds only) borrow existing photos
 Object.assign(offerImages, {
-  "sample-light-jet": jetLosAngeles,
-  "sample-midsize-jet": jetMiami,
-  "sample-turboprop": jetAspen,
-  "sample-motor-yacht-60": yachtMiami,
-  "sample-motor-yacht-90": yachtMonaco,
-  "sample-sailing-yacht": yachtStTropez,
-  "sample-supercar": carLosAngeles,
-  "sample-grand-tourer": carMiami,
-  "sample-luxury-suv": carNewYork,
-  "sample-desert-home": propertyScottsdale,
-  "sample-airpark-home": propertyBocaRaton,
-  "sample-cay": yachtBahamas,
-  "sample-island-retreat": yachtIbiza,
-  "sample-hvac-business": businessTampa,
-  "sample-storage-business": businessAllentown,
+  "coming-soon-light-jet": jetLosAngeles,
+  "coming-soon-midsize-jet": jetMiami,
+  "coming-soon-turboprop": jetAspen,
+  "coming-soon-motor-yacht-60": yachtMiami,
+  "coming-soon-motor-yacht-90": yachtMonaco,
+  "coming-soon-sailing-yacht": yachtStTropez,
+  "coming-soon-supercar": carLosAngeles,
+  "coming-soon-grand-tourer": carMiami,
+  "coming-soon-luxury-suv": carNewYork,
+  "coming-soon-desert-home": propertyScottsdale,
+  "coming-soon-airpark-home": propertyBocaRaton,
+  "coming-soon-cay": yachtBahamas,
+  "coming-soon-island-retreat": yachtIbiza,
+  "coming-soon-hvac-business": businessTampa,
+  "coming-soon-storage-business": businessAllentown,
 });
 
 // Get image for an offer by slug

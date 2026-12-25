@@ -148,7 +148,7 @@ const CategoryPage = () => {
             <div className="container-luxury">
               <SectionHeading
                 label="Listings"
-                title={`${category.name} Available Now`}
+                title={listings.every((l) => l.sample) && listings.length > 0 ? `${category.name} Coming Soon` : `${category.name} Available Now`}
                 description="Each one is priced to buy, and to rent where offered. Prices are starting-at figures; ask for a quote on any of them."
               />
               {listings.length === 0 ? (

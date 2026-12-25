@@ -31,7 +31,7 @@ const ListingCard = ({ listing, image }: ListingCardProps) => {
         <Link to={path} className="relative block aspect-[4/3] overflow-hidden">
           <img src={image} alt={`${listing.name}, ${listing.region}`} loading="lazy" className="h-full w-full object-cover" />
           {listing.sample && (
-            <span className="absolute left-3 top-3 rounded-full bg-background/90 px-3 py-1 text-xs font-medium text-gold">Sample</span>
+            <span className="absolute left-3 top-3 rounded-full bg-background/90 px-3 py-1 text-xs font-medium text-gold">Coming Soon</span>
           )}
         </Link>
       )}

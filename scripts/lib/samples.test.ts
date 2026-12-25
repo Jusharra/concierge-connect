@@ -15,7 +15,7 @@ describe("placeholder listings", () => {
   it("cover every category with 2 or 3 clearly labelled entries", () => {
     const byCategory = new Map<string, number>();
     for (const s of samples) {
-      expect(s.name.startsWith("Sample:")).toBe(true);
+      expect(s.name.startsWith("Coming Soon:")).toBe(true);
       expect(s.sample).toBe(true);
       byCategory.set(s.categorySlug, (byCategory.get(s.categorySlug) ?? 0) + 1);
     }
