@@ -113,6 +113,11 @@ describe("Listings transform", () => {
     }
   });
 
+  it("reads the ticked Market choices, and copes with none", () => {
+    expect(transformListings([row("a", { [L.market]: ["Miami", "Tampa Bay"] })])[0].markets).toEqual(["Miami", "Tampa Bay"]);
+    expect(transformListings([row("a")])[0].markets).toEqual([]);
+  });
+
   it("keeps the first row when two listings share a slug", () => {
     const out = transformListings([row("a", { [L.name]: "First" }), row("b", { [L.name]: "Second" })]);
     expect(out).toHaveLength(1);
