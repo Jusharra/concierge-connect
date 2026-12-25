@@ -56,8 +56,8 @@ export const LEGACY_CATEGORIES: Category[] = [
   {
     id: "private-air",
     name: "Private Air",
-    tagline: "Buy, Sell and List Aircraft",
-    description: "Buy, sell or list a private aircraft. Tell us what you fly or what you are looking for.",
+    tagline: "Buy and Sell Aircraft",
+    description: "Buy or sell a private aircraft. Tell us what you fly or what you are looking for.",
     href: "/private-air",
     offers: [
       {

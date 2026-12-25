@@ -3,7 +3,7 @@
  * quote-request function (server), so the two can never disagree.
  */
 
-export type RequestType = "Buy" | "Rent" | "Sell / List";
+export type RequestType = "Buy" | "Rent" | "Sell";
 
 export type QuoteCategory =
   | "Aircraft"
@@ -39,12 +39,12 @@ export interface CategoryForm {
 
 const BUY_SELL: Choice[] = [
   { value: "Buy", label: "Buy" },
-  { value: "Sell / List", label: "Sell / List" },
+  { value: "Sell", label: "Sell" },
 ];
 const BUY_RENT_SELL: Choice[] = [
   { value: "Buy", label: "Buy" },
   { value: "Rent", label: "Rent" },
-  { value: "Sell / List", label: "Sell / List" },
+  { value: "Sell", label: "Sell" },
 ];
 
 const yearMakeModel: FieldDef = { name: "yearMakeModel", label: "Year, make and model", type: "text", wide: true };

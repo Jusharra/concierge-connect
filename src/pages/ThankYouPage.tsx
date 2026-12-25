@@ -22,7 +22,7 @@ const ThankYouPage = () => {
           <p className="text-lg text-foreground/70 leading-relaxed mb-8">
             {booked
               ? "The operator will now confirm your trip. If the operator cannot confirm, the refund terms shown on your package apply."
-              : "We will come back with confirmed options and pricing for your dates, usually within 24 hours."}
+              : "We will be in touch with next steps, usually within 24 hours."}
           </p>
           <p className="text-muted-foreground mb-8">
             Need to add something?{" "}

@@ -29,7 +29,7 @@ export const quoteSchema = z.object({
   email: z.string().trim().email("Please enter a valid email").max(254),
   phone: z.string().trim().min(7, "Please enter a valid phone number").max(30),
   category: optionalText(60), // category slug: private-air | yachts | ...
-  requestType: optionalText(40), // Buy | Rent | Sell / List | My note | A property or terms
+  requestType: optionalText(40), // Buy | Rent | Sell | My note | A property or terms
   /** Page-specific fields, keyed by the names in shared/quote-fields.ts */
   extras: z.record(z.string().max(40), z.string().max(300)).optional(),
   offer: optionalText(120),

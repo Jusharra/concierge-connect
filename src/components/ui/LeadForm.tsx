@@ -1,28 +1,13 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Send, Check, Loader2, CalendarIcon } from "lucide-react";
+import { Send, Check, Loader2 } from "lucide-react";
 import { z } from "zod";
-import { format } from "date-fns";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import CategoryFields, { datesText, errorClasses, fieldsFor, inputClasses, labelClasses, showsRentDates } from "@/components/forms/CategoryFields";
 import { getAttribution } from "@/lib/attribution";
 import { track } from "@/lib/analytics";
 import { useToast } from "@/hooks/use-toast";
-import {
-  CATEGORY_FORMS,
-  NOTE_FIELDS,
-  NOTE_INTENT,
-  PROPERTY_INTENT,
-  formSlugForPath,
-  type FieldDef,
-} from "../../../shared/quote-fields";
+import { CATEGORY_FORMS, NOTE_INTENT, PROPERTY_INTENT, formSlugForPath } from "../../../shared/quote-fields";
 
 // Form validation schema
 const formSchema = z.object({
@@ -43,43 +28,6 @@ interface LeadFormProps {
 
 /** Lets a button elsewhere on the page preselect "I want to" (e.g. the properties call to action). */
 export const QUOTE_INTENT_EVENT = "quote-intent";
-
-const DateField = ({ label, value, onChange, min, labelClasses }: {
-  label: string;
-  value?: Date;
-  onChange: (d?: Date) => void;
-  min?: Date;
-  labelClasses: string;
-}) => (
-  <div>
-    <label className={labelClasses}>{label}</label>
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          className={cn(
-            "w-full justify-start text-left font-normal bg-input border-border hover:bg-input/80 hover:border-gold",
-            !value && "text-muted-foreground"
-          )}
-        >
-          <CalendarIcon className="mr-2 h-4 w-4" />
-          {value ? format(value, "PPP") : <span>Select {label.toLowerCase()}</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0 bg-card border-border" align="start">
-        <Calendar
-          mode="single"
-          selected={value}
-          onSelect={onChange}
-          disabled={(date) => date < (min || new Date())}
-          initialFocus
-          className={cn("p-3 pointer-events-auto")}
-        />
-      </PopoverContent>
-    </Popover>
-  </div>
-);
 
 const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
   const location = useLocation();
@@ -108,9 +56,7 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
     return () => window.removeEventListener(QUOTE_INTENT_EVENT, onIntent);
   }, []);
 
-  const isNote = slug === "properties" && requestType === NOTE_INTENT;
-  const fields: FieldDef[] = isNote ? NOTE_FIELDS : config?.fields ?? [];
-  const showDates = !!config?.rentDates && requestType === "Rent";
+  const fields = fieldsFor(config, requestType);
 
   const clearError = (name: string) => {
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: undefined }));
@@ -147,12 +93,7 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
 
     setIsSubmitting(true);
 
-    const dates =
-      showDates && startDate
-        ? endDate
-          ? `${format(startDate, "yyyy-MM-dd")} to ${format(endDate, "yyyy-MM-dd")}`
-          : format(startDate, "yyyy-MM-dd")
-        : "";
+    const dates = showsRentDates(config, requestType) ? datesText(startDate, endDate) : "";
     // Only what is on screen for the current choice is sent.
     const shownExtras = Object.fromEntries(fields.map(f => [f.name, extras[f.name] || ""]).filter(([, v]) => v));
     const submissionData = {
@@ -207,10 +148,6 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
       setIsSubmitting(false);
     }
   };
-
-  const inputClasses = "w-full bg-input border border-border rounded px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors";
-  const labelClasses = "block text-sm font-medium text-foreground mb-2";
-  const errorClasses = "text-destructive text-xs mt-1";
 
   return (
     <motion.form
@@ -287,64 +224,21 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
       </div>
 
       {config && (
-        <div>
-          <label htmlFor="requestType" className={labelClasses}>I want to *</label>
-          <select
-            id="requestType"
-            value={requestType}
-            onChange={(e) => {
-              setRequestType(e.target.value);
-              clearError("requestType");
-            }}
-            className={inputClasses}
-          >
-            <option value="">Choose one</option>
-            {config.intents.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
-          {errors.requestType && <p className={errorClasses}>{errors.requestType}</p>}
-        </div>
-      )}
-
-      {fields.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {fields.map((f) => (
-            <div key={f.name} className={f.wide ? "md:col-span-2" : undefined}>
-              <label htmlFor={`x-${f.name}`} className={labelClasses}>
-                {f.label}
-                {f.required ? " *" : ""}
-              </label>
-              {f.type === "select" ? (
-                <select id={`x-${f.name}`} value={extras[f.name] || ""} onChange={(e) => setExtra(f.name, e.target.value)} className={inputClasses}>
-                  <option value="">Choose one</option>
-                  {f.options?.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  id={`x-${f.name}`}
-                  type={f.type === "date" ? "date" : "text"}
-                  inputMode={f.type === "money" || f.type === "number" ? "decimal" : undefined}
-                  value={extras[f.name] || ""}
-                  onChange={(e) => setExtra(f.name, e.target.value)}
-                  placeholder={f.placeholder}
-                  maxLength={300}
-                  className={`${inputClasses} [color-scheme:dark]`}
-                />
-              )}
-              {errors[f.name] && <p className={errorClasses}>{errors[f.name]}</p>}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {showDates && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <DateField label="Start date" value={startDate} onChange={setStartDate} labelClasses={labelClasses} />
-          <DateField label="End date" value={endDate} onChange={setEndDate} min={startDate} labelClasses={labelClasses} />
-        </div>
+        <CategoryFields
+          config={config}
+          intent={requestType}
+          onIntent={(v) => {
+            setRequestType(v);
+            clearError("requestType");
+          }}
+          values={extras}
+          onValue={setExtra}
+          startDate={startDate}
+          endDate={endDate}
+          onStartDate={setStartDate}
+          onEndDate={setEndDate}
+          errors={errors}
+        />
       )}
 
       {variant !== "compact" && (
