@@ -1,7 +1,6 @@
 /**
  * What each category's "Get a quote" form asks for. Used by the form (browser) and by the
  * quote-request function (server), so the two can never disagree.
- * Option values must match the choices in the Airtable "Quote Requests" table exactly.
  */
 
 export type RequestType = "Buy" | "Rent" | "Sell / List";

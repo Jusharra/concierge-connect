@@ -2,24 +2,24 @@
  * Quote request logic (Netlify Function quote-request). Kept separate from the HTTP wrapper so it
  * can be unit tested with a mocked fetch.
  *
- *  validate -> honeypot -> (note only) create Note Leads row -> create Quote Requests row
- *  -> forward to Make.com when configured
+ *  validate -> honeypot -> upsert Customer -> create Leads & Bookings row in Concierge Connect
+ *  (Mode = Quote, Status = New Request) -> forward to Make.com when configured
  *
- * The visitor only sees success when the Airtable save succeeded.
+ * The category-specific answers are written into "Request Details". The base's own automation emails
+ * each new row. The visitor only sees success when the Airtable save succeeded.
  */
 import { z } from "zod";
-import { createRecords, type AirtableConfig } from "../../../shared/airtable";
-import { DEFAULT_LEADS_BASE_ID, LEADS_T, NL, QR } from "../../../shared/leads-schema";
+import { configFromEnv, type AirtableConfig } from "../../../shared/airtable";
+import { F } from "../../../shared/airtable-schema";
 import {
   CATEGORY_FORMS,
   NOTE_FIELDS,
   NOTE_INTENT,
   formSlugForPath,
-  parseMoney,
-  parseNumber,
   type FieldDef,
 } from "../../../shared/quote-fields";
-import { forwardToMake } from "./records";
+import { resolveContext } from "./data";
+import { createLead, forwardToMake, safeUrl, upsertCustomer } from "./records";
 
 const text = (max: number) => z.string().trim().max(max);
 const optionalText = (max: number) => text(max).optional().or(z.literal(""));
@@ -55,60 +55,19 @@ export const quoteSchema = z.object({
 export type QuoteInput = z.infer<typeof quoteSchema>;
 
 export type QuoteResult =
-  | { status: 200; body: { ok: true } }
+  | { status: 200; body: { ok: true; reference?: number } }
   | { status: 400; body: { ok: false; error: string; fields?: Record<string, string> } }
   | { status: 502; body: { ok: false; error: string; code: string } };
 
-export const leadsConfigFromEnv = (env: Record<string, string | undefined> = process.env): AirtableConfig | null => {
-  const pat = env.AIRTABLE_PAT?.trim();
-  return pat ? { pat, baseId: env.AIRTABLE_LEADS_BASE_ID?.trim() || DEFAULT_LEADS_BASE_ID } : null;
-};
-
-const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
-
-/** Label/value lines for Details, and anything that could not be stored in a typed field. */
+/** Label/value lines, showing the label of a chosen option rather than its stored value. */
 const describe = (defs: FieldDef[], extras: Record<string, string>) =>
   defs
     .map((d) => {
       const raw = (extras[d.name] || "").trim();
       if (!raw) return "";
-      const shown = d.options?.find((o) => o.value === raw)?.label ?? raw;
-      return `${d.label}: ${shown}`;
+      return `${d.label}: ${d.options?.find((o) => o.value === raw)?.label ?? raw}`;
     })
     .filter(Boolean);
-
-/** Note Leads row. Values that are not clean numbers or dates are left out here and kept in Details. */
-const noteLeadFields = (q: QuoteInput, extras: Record<string, string>): Record<string, unknown> => {
-  const address = (extras.propertyAddress || "").trim();
-  const out: Record<string, unknown> = {
-    [NL.lead]: address ? `${q.name} - ${address}` : q.name,
-    [NL.phone]: q.phone,
-    [NL.email]: q.email,
-    [NL.stage]: "Quote Requested",
-    [NL.source]: "Website",
-    [NL.noteType]: "Seller Financed",
-  };
-  if (address) out[NL.propertyAddress] = address;
-  for (const d of NOTE_FIELDS) {
-    const raw = (extras[d.name] || "").trim();
-    const id = NL[d.name as keyof typeof NL];
-    if (!raw || !id || d.name === "propertyAddress") continue;
-    if (d.type === "money") {
-      const n = parseMoney(raw);
-      if (n !== null) out[id] = n;
-    } else if (d.type === "number") {
-      const n = parseNumber(raw);
-      if (n === null) continue;
-      // Airtable percent fields store a fraction: 8 (%) -> 0.08
-      out[id] = d.name === "interestRate" ? n / 100 : Math.round(n);
-    } else if (d.type === "date") {
-      if (isDate(raw)) out[id] = raw;
-    } else if (d.type === "select") {
-      if (d.options?.some((o) => o.value === raw)) out[id] = raw;
-    }
-  }
-  return out;
-};
 
 export const handleQuote = async (
   raw: unknown,
@@ -126,7 +85,7 @@ export const handleQuote = async (
   if (q.website) return { status: 200, body: { ok: true } };
 
   const now = (opts.now ?? (() => new Date()))();
-  const cfg = opts.cfg === undefined ? leadsConfigFromEnv() : opts.cfg;
+  const cfg = opts.cfg === undefined ? configFromEnv() : opts.cfg;
   const extras = q.extras ?? {};
 
   // Category comes from the form, else from the page the visitor was on. General contact has none.
@@ -134,35 +93,29 @@ export const handleQuote = async (
   const form = slug ? CATEGORY_FORMS[slug] : undefined;
   const isNote = slug === "properties" && q.requestType === NOTE_INTENT;
   const category = isNote ? "Note" : form?.category;
-  // Only real Airtable choices are sent; "My note" / "A property or terms" have no Request Type option.
-  const requestType = ["Buy", "Rent", "Sell / List"].includes(q.requestType || "") ? q.requestType : undefined;
+  const ctx = resolveContext({
+    category: slug,
+    offer: q.offer || undefined,
+    package: q.package || undefined,
+    city: q.city || undefined,
+    pagePath: q.pagePath || undefined,
+  });
+  const city = (extras.location || "").trim() || (q.city || "").trim() || ctx.location?.city || "";
 
-  const budget = parseMoney(extras.budget);
-  const location = (extras.location || "").trim() || (q.city || "").trim();
-
-  const attribution = [
-    q.sourcePageUrl ? `Page: ${q.sourcePageUrl}` : q.pagePath ? `Page: ${q.pagePath}` : "",
-    q.utmSource || q.utmMedium || q.utmCampaign
-      ? `Campaign: ${[q.utmSource, q.utmMedium, q.utmCampaign].filter(Boolean).join(" / ")}`
-      : "",
-  ];
-
+  // The alert email is built from this row, so it carries what was asked and how to reply.
   const details = [
-    q.notes,
-    q.requestType && !requestType ? `Asking about: ${q.requestType}` : "",
-    // the budget is stored in its own field unless it could not be read as an amount
-    ...describe(
-      (form?.fields ?? []).filter((d) => d.name !== "location" && !(d.name === "budget" && budget !== null)),
-      extras,
-    ),
+    category ? `Category: ${category}` : "",
+    q.requestType ? `I want to: ${q.requestType}` : "",
+    ...describe((form?.fields ?? []).filter((d) => d.name !== "location"), extras),
     ...(isNote ? describe(NOTE_FIELDS, extras) : []),
-    q.dates ? `Dates: ${q.dates}` : "",
-    q.partySize ? `Party size: ${q.partySize}` : "",
-    q.route ? `Route or departure point: ${q.route}` : "",
-    q.offer ? `Offer: ${q.offer}${q.package ? ` / ${q.package}` : ""}` : "",
+    city && !ctx.location ? `Location: ${city}` : "",
+    q.offer ? `Offer or listing: ${q.offer}${q.package ? ` / ${q.package}` : ""}` : "",
+    q.notes ? `Details: ${q.notes}` : "",
+    `Phone: ${q.phone}`,
+    `Email: ${q.email}`,
     q.smsOptIn ? "OK to text: yes" : "",
     q.emailOptIn ? "OK to email offers: yes" : "",
-    ...attribution,
+    q.pagePath ? `Page: ${q.pagePath}` : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -170,33 +123,40 @@ export const handleQuote = async (
   let saved = false;
   // Why a save failed, safe to return: the HTTP status from Airtable, never any message text.
   let failure = "not_configured";
-  let recordId: string | undefined;
-  let noteId: string | undefined;
+  let customerId: string | undefined;
+  let leadId: string | undefined;
+  let reference: number | undefined;
 
   if (cfg) {
     try {
-      if (isNote) {
-        const [note] = await createRecords(cfg, LEADS_T.noteLeads, [{ fields: noteLeadFields(q, extras) }]);
-        noteId = note.id;
-      }
-      const [rec] = await createRecords(cfg, LEADS_T.quoteRequests, [
-        {
-          fields: {
-            [QR.name]: q.name,
-            [QR.phone]: q.phone,
-            [QR.email]: q.email,
-            [QR.stage]: "New",
-            [QR.submitted]: now.toISOString(),
-            ...(category ? { [QR.category]: category } : {}),
-            ...(requestType ? { [QR.requestType]: requestType } : {}),
-            ...(details ? { [QR.details]: details } : {}),
-            ...(budget !== null ? { [QR.budget]: budget } : {}),
-            ...(location ? { [QR.location]: location } : {}),
-            ...(noteId ? { [QR.noteLead]: [noteId] } : {}),
-          },
-        },
-      ]);
-      recordId = rec.id;
+      customerId = await upsertCustomer(cfg, {
+        name: q.name,
+        email: q.email,
+        phone: q.phone,
+        smsOptIn: q.smsOptIn,
+        emailOptIn: q.emailOptIn,
+        leadSource: "Quote form",
+      });
+      const lead = await createLead(cfg, {
+        [F.leads.mode]: "Quote",
+        [F.leads.status]: "New Request",
+        [F.leads.customer]: [customerId],
+        [F.leads.requestDetails]: details,
+        ...(ctx.asset ? { [F.leads.assetType]: [ctx.asset.id] } : {}),
+        ...(ctx.location ? { [F.leads.location]: [ctx.location.id] } : {}),
+        ...(ctx.pkg ? { [F.leads.package]: [ctx.pkg.id] } : {}),
+        ...(ctx.pkg?.currency ? { [F.leads.currency]: ctx.pkg.currency } : {}),
+        ...(q.route ? { [F.leads.route]: q.route } : {}),
+        ...(q.dates ? { [F.leads.dates]: q.dates } : {}),
+        ...(q.partySize ? { [F.leads.partySize]: q.partySize } : {}),
+        ...(safeUrl(q.sourcePageUrl) ? { [F.leads.sourcePageUrl]: safeUrl(q.sourcePageUrl) } : {}),
+        ...(q.utmSource ? { [F.leads.utmSource]: q.utmSource } : {}),
+        ...(q.utmMedium ? { [F.leads.utmMedium]: q.utmMedium } : {}),
+        ...(q.utmCampaign ? { [F.leads.utmCampaign]: q.utmCampaign } : {}),
+      });
+      leadId = lead.id;
+      const n = lead.fields?.[F.leads.bookingNumber];
+      if (typeof n === "number") reference = n;
       saved = true;
     } catch (e) {
       failure = `airtable_${(e as Error).message.match(/-> (\d{3})/)?.[1] ?? "unreachable"}`;
@@ -211,22 +171,22 @@ export const handleQuote = async (
     name: q.name,
     email: q.email,
     phone: q.phone,
-    city: location,
+    city,
     preferredDates: q.dates || "Not specified",
     notes: details,
     category: category || "General",
-    offer: q.offer || "General Inquiry",
-    offerCity: location,
+    offer: ctx.pkg?.name || q.offer || "General Inquiry",
+    offerCity: city,
     pageUrl: q.pagePath || "",
     source: q.referrer || "Direct",
     timestamp: now.toISOString(),
     mode: "Quote",
     saved,
-    airtable: { quoteRequestId: recordId || null, noteLeadId: noteId || null },
+    airtable: { leadRecordId: leadId || null, customerRecordId: customerId || null },
   });
 
   if (!saved) {
     return { status: 502, body: { ok: false, error: "We could not save your request. Please try again or call us.", code: failure } };
   }
-  return { status: 200, body: { ok: true } };
+  return { status: 200, body: { ok: true, ...(reference ? { reference } : {}) } };
 };

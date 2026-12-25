@@ -1,7 +1,7 @@
 /**
  * POST /api/quote-request
- * Saves a row in the Quote Requests table (plus Note Leads for note requests) with the server-side
- * token, and forwards to Make.com when configured. Honeypot + rate limiting; no record IDs returned.
+ * Creates the Customer + Leads & Bookings row in Concierge Connect (server-side token) and forwards
+ * to Make.com when configured. Honeypot + rate limiting; never returns internal record IDs.
  */
 import { clientIp, json, makeLimiter, readJson } from "./lib/http";
 import { handleQuote } from "./lib/quote";
