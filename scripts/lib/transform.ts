@@ -5,6 +5,7 @@
  */
 import type { AirtableRecord } from "../../shared/airtable";
 import { F, LISTINGS_CATEGORY_SLUG } from "../../shared/airtable-schema";
+import { CATEGORY_FORMS } from "../../shared/quote-fields";
 import { parseFaqs, parseIncludedItems, splitLines, splitParagraphs } from "../../shared/catalog-logic";
 import type {
   AssetTypeData,
@@ -254,6 +255,8 @@ export const transformListings = (rows: AirtableRecord[]): ListingData[] => {
       region: str(r.fields[F.listings.region]),
       price,
       priceLabel: listingPriceLabel(price, str(r.fields[F.listings.priceOverride])),
+      // only where the quote form offers "Rent", so the button always has a matching choice
+      rentLabel: CATEGORY_FORMS[c.categorySlug]?.intents.some((i) => i.value === "Rent") ? str(r.fields[F.listings.rentPrice]) : "",
       summary: c.summary,
       description: splitParagraphs(r.fields[F.listings.description]),
       highlights: splitLines(r.fields[F.listings.highlights]),

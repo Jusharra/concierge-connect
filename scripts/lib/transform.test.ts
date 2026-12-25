@@ -98,6 +98,21 @@ describe("Listings transform", () => {
     expect(reasons[2]).toMatch(/Category/);
   });
 
+  it("accepts every category and shows a rent price only where renting is offered", () => {
+    const rent = "Starting at $4,500 per day";
+    for (const [name, slug, shown] of [
+      ["Private Air", "private-air", ""],
+      ["Yachts", "yachts", rent],
+      ["Exotic Cars", "exotic-cars", rent],
+      ["Properties", "properties", ""],
+      ["Business Acquisitions", "business-acquisitions", ""],
+      ["Private Islands", "private-islands", ""],
+    ]) {
+      const [l] = transformListings([row("a", { [L.category]: name, [L.rentPrice]: rent })]);
+      expect([l.categorySlug, l.rentLabel]).toEqual([slug, shown]);
+    }
+  });
+
   it("keeps the first row when two listings share a slug", () => {
     const out = transformListings([row("a", { [L.name]: "First" }), row("b", { [L.name]: "Second" })]);
     expect(out).toHaveLength(1);
