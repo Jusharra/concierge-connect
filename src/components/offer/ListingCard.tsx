@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import { quoteFromListing, type ListingAction } from "@/lib/quote-intent";
 import type { ListingData } from "../../../shared/data-types";
+import { NOTIFY_INTENT } from "../../../shared/quote-fields";
 
 interface ListingCardProps {
   listing: ListingData;
@@ -48,6 +49,7 @@ const ListingCard = ({ listing, image, pageCategory }: ListingCardProps) => {
         </Link>
       )}
       <div className="flex flex-1 flex-col p-5">
+        {!image && listing.sample && <p className="mb-2 text-xs font-medium uppercase tracking-widest text-gold">Coming Soon</p>}
         <p className="mb-2 flex items-center gap-2 text-sm text-gold">
           <MapPin className="h-4 w-4" aria-hidden="true" />
           {listing.region}
@@ -56,6 +58,16 @@ const ListingCard = ({ listing, image, pageCategory }: ListingCardProps) => {
           <Link to={path} className="text-foreground hover:text-gold">{listing.name}</Link>
         </h3>
         {listing.offerText && <p className="mb-3 text-xs text-primary">{listing.offerText}</p>}
+        {listing.sample ? (
+          <div className="mt-auto border-t border-border/50 pt-4">
+            {/* prices appear only once they are filled in on the listing */}
+            {listing.priceLabel && <p className="mb-2 text-sm font-medium text-foreground">{listing.priceLabel}</p>}
+            {listing.rentLabel && <p className="mb-2 text-sm font-medium text-foreground">Rent: {listing.rentLabel}</p>}
+            <Link to={`${path}#request-form`} className={`${buttonClasses} block text-center`}>
+              {NOTIFY_INTENT}
+            </Link>
+          </div>
+        ) : (
         <div className="mt-auto">
           {/* rent-only when there is a rent price but no sale price */}
           {(listing.priceLabel || !listing.rentLabel) && (
@@ -65,12 +77,13 @@ const ListingCard = ({ listing, image, pageCategory }: ListingCardProps) => {
           {!foreign && (
           <p className="border-t border-border/50 pt-3 text-sm text-muted-foreground">
             Have one to sell?{" "}
-            <a href="#quote-form" onClick={quote("Sell")} className="text-gold underline">
-              Get a quote to sell
-            </a>
+            <Link to="/partners/#sell" className="text-gold underline">
+              List it with us
+            </Link>
           </p>
           )}
         </div>
+        )}
       </div>
     </article>
   );

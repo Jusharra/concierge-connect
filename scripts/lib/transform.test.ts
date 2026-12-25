@@ -113,6 +113,12 @@ describe("Listings transform", () => {
     }
   });
 
+  it("publishes Coming Soon rows, marked so they stay out of search results", () => {
+    const [soon] = transformListings([row("a", { [L.status]: "Coming Soon" })]);
+    expect(soon.sample).toBe(true);
+    expect(transformListings([row("a")])[0].sample).toBeUndefined();
+  });
+
   it("reads the ticked Market choices, and copes with none", () => {
     expect(transformListings([row("a", { [L.market]: ["Miami", "Tampa Bay"] })])[0].markets).toEqual(["Miami", "Tampa Bay"]);
     expect(transformListings([row("a")])[0].markets).toEqual([]);

@@ -3,6 +3,7 @@ import HeroSection from "@/components/home/HeroSection";
 import CategoriesSection from "@/components/home/CategoriesSection";
 import HowItWorksSection from "@/components/home/HowItWorksSection";
 import CTASection from "@/components/home/CTASection";
+import RewardNote from "@/components/offer/RewardNote";
 import { homeTitle, organizationLd } from "@/lib/seo-templates";
 import PageHead from "@/components/seo/PageHead";
 
@@ -18,6 +19,7 @@ const Index = () => {
 
       <Layout>
         <HeroSection />
+        <RewardNote />
         <CategoriesSection />
         <HowItWorksSection />
         <CTASection />

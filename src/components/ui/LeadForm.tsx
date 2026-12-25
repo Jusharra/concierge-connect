@@ -1,23 +1,16 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Send, Check, Loader2 } from "lucide-react";
-import { z } from "zod";
+import type { z } from "zod";
+import { contactSchema as formSchema } from "@/components/forms/contact-schema";
 import CategoryFields, { datesText, errorClasses, fieldsFor, inputClasses, labelClasses, showsRentDates } from "@/components/forms/CategoryFields";
 import { getAttribution } from "@/lib/attribution";
 import { track } from "@/lib/analytics";
 import { publishedListings } from "@/lib/catalog";
 import { QUOTE_INTENT_EVENT, type QuoteIntent } from "@/lib/quote-intent";
 import { useToast } from "@/hooks/use-toast";
-import { CATEGORY_FORMS, NOTE_INTENT, PROPERTY_INTENT, formSlugForPath } from "../../../shared/quote-fields";
-
-// Form validation schema
-const formSchema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
-  email: z.string().trim().email("Please enter a valid email").max(255),
-  phone: z.string().trim().min(10, "Please enter a valid phone number").max(20),
-  notes: z.string().max(1000).optional(),
-});
+import { CATEGORY_FORMS, NOTE_INTENT, NOTIFY_INTENT, PROPERTY_INTENT, formSlugForPath } from "../../../shared/quote-fields";
 
 type FormData = z.infer<typeof formSchema>;
 
@@ -26,19 +19,28 @@ interface LeadFormProps {
   offer?: string;
   offerCity?: string;
   variant?: "default" | "hero" | "compact";
+  /** Coming Soon listings: ask only who to tell. */
+  notify?: boolean;
 }
 
-const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
+const LeadForm = ({ offer, offerCity, variant = "default", notify = false }: LeadFormProps) => {
   const location = useLocation();
   const { toast } = useToast();
 
   // Which questions to ask comes from the page: category pages and the pages beneath them.
   const slug = formSlugForPath(location.pathname);
-  const config = slug ? CATEGORY_FORMS[slug] : undefined;
+  // These pages are for buying and renting; sellers are sent to the Partners page.
+  const base = slug ? CATEGORY_FORMS[slug] : undefined;
+  const config = base && !notify ? { ...base, intents: base.intents.filter((i) => i.value !== "Sell") } : undefined;
   const onCategoryHub = location.pathname.split("/").filter(Boolean).length === 1;
-  // On a listing's own page the visitor is most likely buying it.
-  const defaultIntent =
-    slug === "properties" ? (onCategoryHub ? NOTE_INTENT : PROPERTY_INTENT) : publishedListings().some((l) => l.categorySlug === slug && l.name === offer) && config?.intents.some((o) => o.value === "Buy") ? "Buy" : "";
+  // A single choice needs no asking; on a listing's own page the visitor is most likely buying it.
+  const defaultIntent = notify
+    ? NOTIFY_INTENT
+    : slug === "properties"
+      ? onCategoryHub ? NOTE_INTENT : PROPERTY_INTENT
+      : config?.intents.length === 1
+        ? config.intents[0].value
+        : publishedListings().some((l) => l.categorySlug === slug && l.name === offer) && config?.intents.some((o) => o.value === "Buy") ? "Buy" : "";
 
   const [formData, setFormData] = useState<FormData>({ name: "", email: "", phone: "", notes: "" });
   const [requestType, setRequestType] = useState(defaultIntent);
@@ -180,9 +182,9 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
     >
       {variant !== "compact" && (
         <div className="mb-6">
-          <h3 className="heading-card text-foreground mb-2">Get a quote</h3>
+          <h3 className="heading-card text-foreground mb-2">{notify ? NOTIFY_INTENT : "Get a quote"}</h3>
           <p className="text-muted-foreground text-sm">
-            Complete the form below and our concierge team will reach out within 24 hours.
+            {notify ? "Leave your details and our concierge will let you know." : "Complete the form below and our concierge team will reach out within 24 hours."}
           </p>
         </div>
       )}
@@ -274,7 +276,7 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
         </div>
       )}
 
-      {variant !== "compact" && (
+      {variant !== "compact" && !notify && (
         <div>
           <label htmlFor="notes" className={labelClasses}>Details</label>
           <textarea
@@ -308,10 +310,19 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
         ) : (
           <>
             <Send className="w-5 h-5" />
-            Get a quote
+            {notify ? NOTIFY_INTENT : "Get a quote"}
           </>
         )}
       </button>
+
+      {slug && slug !== "properties" && !notify && (
+        <p className="text-center text-sm text-muted-foreground">
+          Selling or listing?{" "}
+          <Link to="/partners/#sell" className="text-gold underline">
+            Visit our Partners page
+          </Link>
+        </p>
+      )}
 
       {isSuccess && (
         <motion.p

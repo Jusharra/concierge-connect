@@ -18,6 +18,7 @@ import {
   formSlugForPath,
   type FieldDef,
 } from "../../../shared/quote-fields";
+import { PARTNER_FORMS } from "../../../shared/partner-forms";
 import { resolveContext } from "./data";
 import { createLead, forwardToMake, safeUrl, upsertCustomer } from "./records";
 
@@ -28,7 +29,7 @@ export const quoteSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(100),
   email: z.string().trim().email("Please enter a valid email").max(254),
   phone: z.string().trim().min(7, "Please enter a valid phone number").max(30),
-  category: optionalText(60), // category slug: private-air | yachts | ...
+  category: optionalText(60), // category slug: private-air | yachts | ... | partners
   requestType: optionalText(40), // Buy | Rent | Sell | My note | A property or terms
   /** Page-specific fields, keyed by the names in shared/quote-fields.ts */
   extras: z.record(z.string().max(40), z.string().max(300)).optional(),
@@ -92,7 +93,10 @@ export const handleQuote = async (
   const slug = (q.category && q.category in CATEGORY_FORMS ? q.category : undefined) ?? formSlugForPath(q.pagePath || "");
   const form = slug ? CATEGORY_FORMS[slug] : undefined;
   const isNote = slug === "properties" && q.requestType === NOTE_INTENT;
-  const category = isNote ? "Note" : form?.category;
+  // The Partners page: sell, sell a note, rent out or refer.
+  const partner = q.category === "partners" ? PARTNER_FORMS.find((p) => p.intent === q.requestType) : undefined;
+  const category = partner ? partner.category : isNote ? "Note" : form?.category;
+  const asked = partner ? partner.fields : [...(form?.fields ?? []), ...(isNote ? NOTE_FIELDS : [])];
   const ctx = resolveContext({
     category: slug,
     offer: q.offer || undefined,
@@ -106,8 +110,7 @@ export const handleQuote = async (
   const details = [
     category ? `Category: ${category}` : "",
     q.requestType ? `I want to: ${q.requestType}` : "",
-    ...describe((form?.fields ?? []).filter((d) => d.name !== "location"), extras),
-    ...(isNote ? describe(NOTE_FIELDS, extras) : []),
+    ...describe(asked.filter((d) => d.name !== "location"), extras),
     city && !ctx.location ? `Location: ${city}` : "",
     q.offer ? `Offer or listing: ${q.offer}${q.package ? ` / ${q.package}` : ""}` : "",
     q.notes ? `Details: ${q.notes}` : "",
@@ -135,7 +138,7 @@ export const handleQuote = async (
         phone: q.phone,
         smsOptIn: q.smsOptIn,
         emailOptIn: q.emailOptIn,
-        leadSource: "Quote form",
+        leadSource: partner ? "Partner form" : "Quote form",
       });
       const lead = await createLead(cfg, {
         [F.leads.mode]: "Quote",

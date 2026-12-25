@@ -5,6 +5,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { SITE_NAME, PHONE_NUMBER, PHONE_HREF, EMAIL } from "@/lib/constants";
 import { Shield, Users, TrendingUp, Phone, Mail, ArrowRight } from "lucide-react";
 import PageHead from "@/components/seo/PageHead";
+import PartnerChoices from "@/components/forms/PartnerChoices";
 
 const PartnersPage = () => {
   return (
@@ -38,6 +39,8 @@ const PartnersPage = () => {
             </motion.div>
           </div>
         </section>
+
+        <PartnerChoices />
 
         {/* Who We Work With */}
         <section className="py-16 md:py-24 bg-muted/30 border-y border-border/30">

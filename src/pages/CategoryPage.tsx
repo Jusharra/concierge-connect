@@ -3,7 +3,7 @@ import { useParams, useSearchParams, Link } from "react-router-dom";
 import NotFound from "./NotFound";
 import { categoryIsIndexable, publishedListings } from "@/lib/catalog";
 import { motion } from "framer-motion";
-import { ArrowRight, Phone } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import SectionHeading from "@/components/ui/SectionHeading";
 import OfferCard from "@/components/ui/OfferCard";
@@ -11,6 +11,8 @@ import CityCard from "@/components/ui/CityCard";
 import LeadForm from "@/components/ui/LeadForm";
 import ListingCard from "@/components/offer/ListingCard";
 import LocationTiles from "@/components/offer/LocationTiles";
+import RewardNote from "@/components/offer/RewardNote";
+import ConciergeLink from "@/components/offer/ConciergeLink";
 import { chooseQuoteIntent } from "@/lib/quote-intent";
 import { SITE_NAME, PHONE_NUMBER, PHONE_HREF, CATEGORIES } from "@/lib/constants";
 import { getOfferImage } from "@/lib/offerImages";
@@ -23,6 +25,7 @@ import propertiesImage from "@/assets/category-properties.jpg";
 import businessImage from "@/assets/category-business.jpg";
 import PageHead from "@/components/seo/PageHead";
 import { NOTE_INTENT, PROPERTY_INTENT } from "../../shared/quote-fields";
+import { OFFER } from "../../shared/offer";
 import { MAX_LISTINGS, SERVICE_LOCATIONS, inLocation, listingsForPage, type ServiceLocation } from "../../shared/service-locations";
 
 const categoryImages: Record<string, string> = {
@@ -37,13 +40,23 @@ const categoryImages: Record<string, string> = {
 
 // Intro beside the quote form, for the pages whose offer changed. Others keep their own wording.
 const quoteIntro: Record<string, string> = {
-  "private-air": "Tell us what you fly or what you are looking for, and we will come back to you with next steps.",
-  yachts: "Buy, rent or sell: tell us the vessel or trip you have in mind and we will come back to you with options.",
-  "exotic-cars": "Buy, rent or sell: tell us the car or dates you have in mind and we will come back to you with options.",
-  properties: "Receiving payments on a property you sold? Send us your note details. To ask about a property or selling on terms, choose that option instead.",
+  "private-air": "Tell us what you are looking for, and we will come back to you with next steps.",
+  yachts: "Buy or rent: tell us the vessel or trip you have in mind and we will come back to you with options.",
+  "exotic-cars": "Buy or rent: tell us the car or dates you have in mind and we will come back to you with options.",
+  properties: "Receiving payments on a property you sold? Send us your note details. To ask about a property, choose that option instead.",
 };
 
 const chooseIntent = (intent: string) => () => chooseQuoteIntent({ intent });
+
+/** The one main button on each page. "intent" preselects the form's "I want to". */
+const mainButton: Record<string, { label: string; intent?: string }> = {
+  "private-air": { label: "See planes for sale" },
+  yachts: { label: "Check your date", intent: "Rent" },
+  "exotic-cars": { label: "Reserve your car", intent: "Rent" },
+  "private-islands": { label: "Request island details" },
+  properties: { label: "Get a quote for your note", intent: NOTE_INTENT },
+  "business-acquisitions": { label: "Request deal details" },
+};
 
 const locationIntro: Record<string, string> = {
   "private-air": "Planes for sale and airpark (fly-in) homes. Choose a location.",
@@ -92,6 +105,9 @@ const CategoryPage = () => {
   const heroImage = categoryImages[category.id];
   const pickedLocation = locations.find((l) => l.name === picked);
   const listings = (pickedLocation ? pageListings.filter((l) => inLocation(l, pickedLocation)) : pageListings).slice(0, MAX_LISTINGS);
+  const main = mainButton[category.id];
+  // "See planes for sale" goes to the planes; every other main button goes to the form.
+  const mainHref = category.id === "private-air" && pageListings.length > 0 ? "#listings" : "#quote-form";
   // Pages with their own address: industry cards, and any published city pages.
   const cityOffers = category.offers.filter((o) => !o.isListing);
 
@@ -154,30 +170,20 @@ const CategoryPage = () => {
               )}
 
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 [&>a]:whitespace-nowrap">
-                {category.id === "private-air" && (
-                  <a href="#quote-form" className="luxury-btn-primary">
-                    Get a quote
+                {main && (
+                  <a href={mainHref} className="luxury-btn-primary" onClick={main.intent ? chooseIntent(main.intent) : undefined}>
+                    {main.label}
                     <ArrowRight className="w-5 h-5" />
                   </a>
                 )}
-                {category.id === "properties" && (
-                  <a href="#quote-form" className="luxury-btn-primary" onClick={chooseIntent(NOTE_INTENT)}>
-                    Get a quote for your note
-                    <ArrowRight className="w-5 h-5" />
-                  </a>
-                )}
-                <a href={pageListings.length > 0 ? "#listings" : "#locations"} className={category.id === "properties" || category.id === "private-air" ? "luxury-btn-outline" : "luxury-btn-primary"}>
-                  {pageListings.length > 0 ? "View Listings" : "View Offers"}
-                  <ArrowRight className="w-5 h-5" />
-                </a>
-                <a href={PHONE_HREF} className="luxury-btn-outline">
-                  <Phone className="w-5 h-5" />
-                  {PHONE_NUMBER}
-                </a>
+                <ConciergeLink />
               </div>
+              <p className="mt-4 text-sm text-muted-foreground">{OFFER.underButton}</p>
             </motion.div>
           </div>
         </section>
+
+        <RewardNote />
 
         <section id="locations" className="section-padding bg-background scroll-mt-20">
           <div className="container-luxury">
@@ -212,7 +218,9 @@ const CategoryPage = () => {
               <SectionHeading
                 label="Listings"
                 title={`${category.name} ${listings.length > 0 && listings.every((l) => l.sample) ? "Coming Soon" : "Available Now"}${picked ? ` in ${picked}` : ""}`}
-                description="Each one is priced to buy, and to rent where offered. Prices are starting-at figures; ask for a quote on any of them."
+                description={listings.length > 0 && listings.every((l) => l.sample)
+                  ? "These are on their way. Ask us to tell you when one is available."
+                  : "Each one is priced to buy, and to rent where offered. Prices are starting-at figures; ask for a quote on any of them."}
               />
               {picked && (
                 <p className="-mt-6 mb-10 text-center">
@@ -285,9 +293,9 @@ const CategoryPage = () => {
               <p className="body-large mb-8">
                 You can sell your property and have the buyer pay you over time, instead of all at once. Ask us how it works.
               </p>
-              <a href="#quote-form" className="luxury-btn-outline" onClick={chooseIntent(PROPERTY_INTENT)}>
+              <Link to="/partners/#sell" className="luxury-btn-outline">
                 Ask about selling on terms
-              </a>
+              </Link>
             </div>
           </section>
         )}

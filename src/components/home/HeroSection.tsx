@@ -1,6 +1,7 @@
 import {useState} from "react";
-import {Link} from "react-router-dom";
-import {ArrowLeft, ArrowRight, ArrowUpRight, ArrowDown, Ship, Plane, CarFront, House, TreePalm, Briefcase} from "lucide-react";
+import {ArrowLeft, ArrowRight, ArrowDown, Ship, Plane, CarFront, House, TreePalm, Briefcase} from "lucide-react";
+import ConciergeLink from "@/components/offer/ConciergeLink";
+import {OFFER} from "../../../shared/offer";
 import sea from "@/assets/category-yachts.jpg";
 import air from "@/assets/hero-slide-air.jpg";
 import road from "@/assets/hero-slide-cars.jpg";
@@ -26,8 +27,9 @@ export default function HeroSection(){
  <div className="eyeline">Private luxury concierge</div>
  <div aria-live="polite"><h1 key={index}>{current.lead}<br/><em>{current.accent}</em></h1></div>
  <p>Aircraft, yachts, cars, property and businesses.<br/>One concierge for every journey.</p>
- <div className="actions"><Link className="luxury-btn-primary" to={current.url}>Explore {current.label}<ArrowUpRight size={18}/></Link>
- <a href="#categories">All services <ArrowDown size={16}/></a></div>
+ <div className="actions"><a className="luxury-btn-primary" href="#categories">Find your asset<ArrowDown size={18}/></a>
+ <ConciergeLink className="concierge"/></div>
+ <p className="under">{OFFER.underButton}</p>
  </div>
  <div className="scene-bar">
  <div className="scene-choices">{scenes.map(({label,icon:Icon},i)=><button key={label} aria-pressed={index===i} onClick={()=>setIndex(i)}><Icon size={21} strokeWidth={1.4}/>{label}</button>)}</div>

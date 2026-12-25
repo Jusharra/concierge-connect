@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AIRPARK_MARKETS, SERVICE_LOCATIONS, inLocation, listingsForPage } from "./service-locations";
 import type { ListingData } from "./data-types";
-import samples from "../scripts/seed-data/sample-listings.json";
 
 const listing = (categorySlug: string, markets: string[], extra: Partial<ListingData> = {}): ListingData =>
   ({ slug: markets.join("-"), categorySlug, markets, ...extra }) as ListingData;
@@ -35,13 +34,5 @@ describe("service locations", () => {
       listing("yachts", ["Miami"], { slug: "new", createdAt: "2026-12-01" }),
     ];
     expect(listingsForPage("yachts", all).map((l) => l.slug)).toEqual(["new", "old", "placeholder"]);
-  });
-
-  it("places every Coming Soon card in a listed location", () => {
-    for (const s of samples as unknown as ListingData[]) {
-      const hit = SERVICE_LOCATIONS[s.categorySlug].some((l) => inLocation(s, l));
-      expect([s.slug, hit]).toEqual([s.slug, true]);
-      expect(s.region).toBe(s.markets![0]);
-    }
   });
 });

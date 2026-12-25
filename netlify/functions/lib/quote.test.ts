@@ -141,3 +141,30 @@ describe("quote-request", () => {
     expect(((await handleQuote(base, { cfg: null })) as any).body.code).toBe("not_configured");
   });
 });
+
+describe("Partners page and Coming Soon requests", () => {
+  it("saves a seller's answers, labelled, as a new request", async () => {
+    const calls = stubFetch();
+    const r = await handleQuote(
+      { ...base, category: "partners", requestType: "Sell an asset", pagePath: "/partners/", extras: { assetType: "Exotic car", description: "2019 coupe", location: "Miami", askingPrice: "$200,000" } },
+      { cfg },
+    );
+    expect(r.status).toBe(200);
+    const details = lead(calls)[F.leads.requestDetails];
+    expect(details).toContain("Category: Seller\nI want to: Sell an asset\nWhat type: Exotic car\nWhat are you selling?: 2019 coupe\nYour price: $200,000\nLocation: Miami");
+  });
+
+  it("keeps the note questions for a note sent from the Partners page", async () => {
+    const calls = stubFetch();
+    await handleQuote({ ...base, category: "partners", requestType: "Sell your note", pagePath: "/partners/", extras: { propertyAddress: "12 Elm St" } }, { cfg });
+    expect(lead(calls)[F.leads.requestDetails]).toContain("Category: Note\nI want to: Sell your note\nProperty address: 12 Elm St");
+  });
+
+  it("saves who to tell about a Coming Soon listing", async () => {
+    const calls = stubFetch();
+    await handleQuote({ ...base, category: "yachts", requestType: "Tell me when it's available", offer: "Coming Soon: Sailing Yacht", pagePath: "/yachts/coming-soon-sailing-yacht/" }, { cfg });
+    const details = lead(calls)[F.leads.requestDetails];
+    expect(details).toContain("I want to: Tell me when it's available");
+    expect(details).toContain("Offer or listing: Coming Soon: Sailing Yacht");
+  });
+});

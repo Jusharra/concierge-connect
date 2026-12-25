@@ -8,12 +8,11 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import FieldGrid from "@/components/forms/FieldGrid";
+import { errorClasses, inputClasses, labelClasses } from "@/components/forms/styles";
 import { NOTE_FIELDS, NOTE_INTENT, type CategoryForm, type FieldDef } from "../../../shared/quote-fields";
 
-export const inputClasses =
-  "w-full bg-input border border-border rounded px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors";
-export const labelClasses = "block text-sm font-medium text-foreground mb-2";
-export const errorClasses = "text-destructive text-xs mt-1";
+export { errorClasses, inputClasses, labelClasses };
 
 /** The questions on screen for this category and choice. */
 export const fieldsFor = (config: CategoryForm | undefined, intent: string): FieldDef[] =>
@@ -73,49 +72,21 @@ const CategoryFields = ({ config, intent, onIntent, values, onValue, startDate, 
 
   return (
     <>
-      <div>
-        <label htmlFor="requestType" className={labelClasses}>I want to *</label>
-        <select id="requestType" value={intent} onChange={(e) => onIntent(e.target.value)} className={inputClasses}>
-          <option value="">Choose one</option>
-          {config.intents.map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
-          ))}
-        </select>
-        {errors.requestType && <p className={errorClasses}>{errors.requestType}</p>}
-      </div>
-
-      {fields.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {fields.map((f) => (
-            <div key={f.name} className={f.wide ? "md:col-span-2" : undefined}>
-              <label htmlFor={`x-${f.name}`} className={labelClasses}>
-                {f.label}
-                {f.required ? " *" : ""}
-              </label>
-              {f.type === "select" ? (
-                <select id={`x-${f.name}`} value={values[f.name] || ""} onChange={(e) => onValue(f.name, e.target.value)} className={inputClasses}>
-                  <option value="">Choose one</option>
-                  {f.options?.map((o) => (
-                    <option key={o.value} value={o.value}>{o.label}</option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  id={`x-${f.name}`}
-                  type={f.type === "date" ? "date" : "text"}
-                  inputMode={f.type === "money" || f.type === "number" ? "decimal" : undefined}
-                  value={values[f.name] || ""}
-                  onChange={(e) => onValue(f.name, e.target.value)}
-                  placeholder={f.placeholder}
-                  maxLength={300}
-                  className={`${inputClasses} [color-scheme:dark]`}
-                />
-              )}
-              {errors[f.name] && <p className={errorClasses}>{errors[f.name]}</p>}
-            </div>
-          ))}
+      {/* nothing to choose when there is only one option */}
+      {config.intents.length > 1 && (
+        <div>
+          <label htmlFor="requestType" className={labelClasses}>I want to *</label>
+          <select id="requestType" value={intent} onChange={(e) => onIntent(e.target.value)} className={inputClasses}>
+            <option value="">Choose one</option>
+            {config.intents.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+          {errors.requestType && <p className={errorClasses}>{errors.requestType}</p>}
         </div>
       )}
+
+      {fields.length > 0 && <FieldGrid fields={fields} values={values} errors={errors} onValue={onValue} />}
 
       {showsRentDates(config, intent) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
