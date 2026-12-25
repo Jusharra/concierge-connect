@@ -6,22 +6,34 @@ import type { ListingData } from "../../../shared/data-types";
 interface ListingCardProps {
   listing: ListingData;
   image?: string;
+  /** The category page showing the card, when it differs from the listing's own (airpark homes). */
+  pageCategory?: string;
 }
 
-const PriceRow = ({ label, price, onQuote }: { label: string; price: string; onQuote: () => void }) => (
+const buttonClasses = "shrink-0 whitespace-nowrap rounded-full border border-gold px-4 py-2 text-sm text-gold hover:bg-gold/10";
+
+const PriceRow = ({ label, price, onQuote, to }: { label: string; price: string; onQuote: () => void; to?: string }) => (
   <div className="flex items-center justify-between gap-3 border-t border-border/50 py-3">
     <div>
       <p className="text-xs uppercase tracking-widest text-muted-foreground">{label}</p>
       <p className="text-sm font-medium text-foreground">{price}</p>
     </div>
-    <a href="#quote-form" onClick={onQuote} className="shrink-0 whitespace-nowrap rounded-full border border-gold px-4 py-2 text-sm text-gold hover:bg-gold/10">
-      Get a quote
-    </a>
+    {to ? (
+      <Link to={to} className={buttonClasses}>
+        Get a quote
+      </Link>
+    ) : (
+      <a href="#quote-form" onClick={onQuote} className={buttonClasses}>
+        Get a quote
+      </a>
+    )}
   </div>
 );
 
 /** One item for sale (and, where offered, for rent), with its own price for each. */
-const ListingCard = ({ listing, image }: ListingCardProps) => {
+const ListingCard = ({ listing, image, pageCategory }: ListingCardProps) => {
+  // The form on this page is for another category, so quote from the listing's own page instead.
+  const foreign = !!pageCategory && pageCategory !== listing.categorySlug;
   const path = `/${listing.categorySlug}/${listing.slug}/`;
   const quote = (action: ListingAction) => () => quoteFromListing(listing, action);
 
@@ -45,14 +57,19 @@ const ListingCard = ({ listing, image }: ListingCardProps) => {
         </h3>
         {listing.offerText && <p className="mb-3 text-xs text-primary">{listing.offerText}</p>}
         <div className="mt-auto">
-          <PriceRow label="Buy" price={listing.priceLabel || "Price on request"} onQuote={quote("Buy")} />
+          {/* rent-only when there is a rent price but no sale price */}
+          {(listing.priceLabel || !listing.rentLabel) && (
+            <PriceRow label="Buy" price={listing.priceLabel || "Price on request"} onQuote={quote("Buy")} to={foreign ? `${path}#request-form` : undefined} />
+          )}
           {listing.rentLabel && <PriceRow label="Rent" price={listing.rentLabel} onQuote={quote("Rent")} />}
+          {!foreign && (
           <p className="border-t border-border/50 pt-3 text-sm text-muted-foreground">
             Have one to sell?{" "}
             <a href="#quote-form" onClick={quote("Sell")} className="text-gold underline">
               Get a quote to sell
             </a>
           </p>
+          )}
         </div>
       </div>
     </article>

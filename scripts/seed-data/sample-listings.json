@@ -4,7 +4,7 @@
     "slug": "coming-soon-light-jet",
     "name": "Coming Soon: Light Jet, 2015",
     "categorySlug": "private-air",
-    "region": "Los Angeles, CA",
+    "region": "Los Angeles",
     "price": null,
     "priceLabel": "Starting at $3,200,000",
     "rentLabel": "",
@@ -18,14 +18,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Los Angeles"
+    ]
   },
   {
     "id": "sample-coming-soon-midsize-jet",
     "slug": "coming-soon-midsize-jet",
     "name": "Coming Soon: Midsize Jet, 2012",
     "categorySlug": "private-air",
-    "region": "Miami, FL",
+    "region": "Dallas-Fort Worth",
     "price": null,
     "priceLabel": "Starting at $6,500,000",
     "rentLabel": "",
@@ -39,14 +42,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Dallas-Fort Worth"
+    ]
   },
   {
     "id": "sample-coming-soon-turboprop",
     "slug": "coming-soon-turboprop",
     "name": "Coming Soon: Turboprop, 2018",
     "categorySlug": "private-air",
-    "region": "Aspen, CO",
+    "region": "Scottsdale, AZ",
     "price": null,
     "priceLabel": "Starting at $2,400,000",
     "rentLabel": "",
@@ -60,14 +66,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Scottsdale, AZ"
+    ]
   },
   {
     "id": "sample-coming-soon-motor-yacht-60",
     "slug": "coming-soon-motor-yacht-60",
     "name": "Coming Soon: 60 ft Motor Yacht",
     "categorySlug": "yachts",
-    "region": "Miami, FL",
+    "region": "Fort Lauderdale",
     "price": null,
     "priceLabel": "Starting at $1,400,000",
     "rentLabel": "Starting at $4,500 per day",
@@ -81,14 +90,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Fort Lauderdale"
+    ]
   },
   {
     "id": "sample-coming-soon-motor-yacht-90",
     "slug": "coming-soon-motor-yacht-90",
     "name": "Coming Soon: 90 ft Motor Yacht",
     "categorySlug": "yachts",
-    "region": "Monaco",
+    "region": "Miami",
     "price": null,
     "priceLabel": "Starting at $4,900,000",
     "rentLabel": "Starting at $14,000 per day",
@@ -102,14 +114,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Miami"
+    ]
   },
   {
     "id": "sample-coming-soon-sailing-yacht",
     "slug": "coming-soon-sailing-yacht",
     "name": "Coming Soon: 52 ft Sailing Yacht",
     "categorySlug": "yachts",
-    "region": "St. Tropez, France",
+    "region": "Newport, RI",
     "price": null,
     "priceLabel": "Starting at $780,000",
     "rentLabel": "Starting at $2,800 per day",
@@ -123,14 +138,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Newport, RI"
+    ]
   },
   {
     "id": "sample-coming-soon-supercar",
     "slug": "coming-soon-supercar",
     "name": "Coming Soon: Supercar, 2021",
     "categorySlug": "exotic-cars",
-    "region": "Los Angeles, CA",
+    "region": "Los Angeles",
     "price": null,
     "priceLabel": "Starting at $240,000",
     "rentLabel": "Starting at $1,500 per day",
@@ -143,14 +161,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Los Angeles"
+    ]
   },
   {
     "id": "sample-coming-soon-grand-tourer",
     "slug": "coming-soon-grand-tourer",
     "name": "Coming Soon: Grand Tourer, 2022",
     "categorySlug": "exotic-cars",
-    "region": "Miami, FL",
+    "region": "Miami",
     "price": null,
     "priceLabel": "Starting at $185,000",
     "rentLabel": "Starting at $950 per day",
@@ -163,14 +184,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Miami"
+    ]
   },
   {
     "id": "sample-coming-soon-luxury-suv",
     "slug": "coming-soon-luxury-suv",
     "name": "Coming Soon: Luxury SUV, 2023",
     "categorySlug": "exotic-cars",
-    "region": "New York, NY",
+    "region": "Scottsdale, AZ",
     "price": null,
     "priceLabel": "Starting at $210,000",
     "rentLabel": "Starting at $800 per day",
@@ -183,14 +207,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Scottsdale, AZ"
+    ]
   },
   {
-    "id": "sample-coming-soon-desert-home",
-    "slug": "coming-soon-desert-home",
-    "name": "Coming Soon: Desert Home on Terms",
+    "id": "sample-coming-soon-home-on-terms",
+    "slug": "coming-soon-home-on-terms",
+    "name": "Coming Soon: Home on Terms",
     "categorySlug": "properties",
-    "region": "Scottsdale, AZ",
+    "region": "Baton Rouge",
     "price": null,
     "priceLabel": "Starting at $1,250,000",
     "rentLabel": "",
@@ -204,14 +231,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Baton Rouge"
+    ]
   },
   {
     "id": "sample-coming-soon-airpark-home",
     "slug": "coming-soon-airpark-home",
     "name": "Coming Soon: Airpark Home with Hangar",
     "categorySlug": "properties",
-    "region": "Malibu, CA",
+    "region": "Ocala, FL",
     "price": null,
     "priceLabel": "Starting at $2,100,000",
     "rentLabel": "",
@@ -225,14 +255,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Ocala, FL"
+    ]
   },
   {
     "id": "sample-coming-soon-cay",
     "slug": "coming-soon-cay",
     "name": "Coming Soon: Private Cay",
     "categorySlug": "private-islands",
-    "region": "Exumas, Bahamas",
+    "region": "Florida Keys",
     "price": null,
     "priceLabel": "Starting at $5,500,000",
     "rentLabel": "",
@@ -246,14 +279,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Florida Keys"
+    ]
   },
   {
     "id": "sample-coming-soon-island-retreat",
     "slug": "coming-soon-island-retreat",
     "name": "Coming Soon: Island Retreat",
     "categorySlug": "private-islands",
-    "region": "Balearics, Spain",
+    "region": "Thousand Islands, NY",
     "price": null,
     "priceLabel": "Starting at $9,800,000",
     "rentLabel": "",
@@ -267,14 +303,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Thousand Islands, NY"
+    ]
   },
   {
     "id": "sample-coming-soon-hvac-business",
     "slug": "coming-soon-hvac-business",
     "name": "Coming Soon: HVAC Company",
     "categorySlug": "business-acquisitions",
-    "region": "Fresno, CA",
+    "region": "Tampa",
     "price": null,
     "priceLabel": "Starting at $900,000",
     "rentLabel": "",
@@ -287,14 +326,17 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Tampa"
+    ]
   },
   {
     "id": "sample-coming-soon-storage-business",
     "slug": "coming-soon-storage-business",
     "name": "Coming Soon: Cold Storage Company",
     "categorySlug": "business-acquisitions",
-    "region": "Allentown, PA",
+    "region": "Cleveland",
     "price": null,
     "priceLabel": "Starting at $2,300,000",
     "rentLabel": "",
@@ -307,6 +349,9 @@
     ],
     "photoUrl": "",
     "offerText": "",
-    "sample": true
+    "sample": true,
+    "markets": [
+      "Cleveland"
+    ]
   }
 ]

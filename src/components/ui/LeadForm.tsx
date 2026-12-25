@@ -50,18 +50,28 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [honeypot, setHoneypot] = useState("");
   const [about, setAbout] = useState("");
+  /** Set when a location tile opened the form; null = no location box. */
+  const [picked, setPicked] = useState<string | null>(null);
+
+  useEffect(() => setPicked(null), [location.pathname]);
 
   useEffect(() => {
     const onIntent = (e: Event) => {
-      const { intent, about: clicked } = (e as CustomEvent<QuoteIntent>).detail;
-      setRequestType(intent);
+      const { intent, about: clicked, location: place } = (e as CustomEvent<QuoteIntent>).detail;
+      if (intent !== undefined) setRequestType(intent);
       setAbout(clicked ?? "");
+      if (place !== undefined) {
+        setPicked(place);
+        setExtras((prev) => ({ ...prev, location: place }));
+      }
     };
     window.addEventListener(QUOTE_INTENT_EVENT, onIntent);
     return () => window.removeEventListener(QUOTE_INTENT_EVENT, onIntent);
   }, []);
 
   const fields = fieldsFor(config, requestType);
+  // Some categories already ask for a location; the others get a box only when one was picked.
+  const showPicked = picked !== null && !fields.some((f) => f.name === "location") && requestType !== NOTE_INTENT;
 
   const clearError = (name: string) => {
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: undefined }));
@@ -110,7 +120,7 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
       requestType,
       extras: shownExtras,
       offer: about || offer || "",
-      city: offerCity || "",
+      city: (showPicked ? picked : "") || offerCity || "",
       dates,
       pagePath: location.pathname,
       website: honeypot, // bot trap: must stay empty
@@ -137,6 +147,7 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
         setFormData({ name: "", email: "", phone: "", notes: "" });
         setExtras({});
         setAbout("");
+        setPicked(null);
         setRequestType(defaultIntent);
         setStartDate(undefined);
         setEndDate(undefined);
@@ -254,6 +265,13 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
           onEndDate={setEndDate}
           errors={errors}
         />
+      )}
+
+      {showPicked && (
+        <div>
+          <label htmlFor="quote-location" className={labelClasses}>Location</label>
+          <input id="quote-location" type="text" value={picked ?? ""} onChange={(e) => setPicked(e.target.value)} maxLength={100} className={inputClasses} />
+        </div>
       )}
 
       {variant !== "compact" && (

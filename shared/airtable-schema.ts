@@ -191,6 +191,7 @@ export const F = {
     price: "fldvKlGDBQkG4A3pP",
     priceOverride: "fldoQ57Lv343eMP0F",
     rentPrice: "fldhznoGu9t5rdICd",
+    market: "fldZpSckiFtwtg6NP",
     summary: "fldduIwNj4Io2dlhF",
     description: "fldyVQYsh3pGcPGBw",
     highlights: "fldOQF0ti7pOzbiyK",

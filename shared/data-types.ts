@@ -140,6 +140,10 @@ export interface ListingData {
   offerText: string;
   /** Rental rate, when the item is also offered for rent (yachts, exotic cars). "" or absent = not for rent. */
   rentLabel?: string;
+  /** Ticked "Market" choices: the locations this listing appears under. */
+  markets?: string[];
+  /** When the row was created; newest listings are shown first. */
+  createdAt?: string;
   /** Placeholder shown on preview builds only (scripts/add-sample-listings.ts). */
   sample?: boolean;
 }
