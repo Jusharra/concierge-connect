@@ -6,6 +6,8 @@ import { z } from "zod";
 import CategoryFields, { datesText, errorClasses, fieldsFor, inputClasses, labelClasses, showsRentDates } from "@/components/forms/CategoryFields";
 import { getAttribution } from "@/lib/attribution";
 import { track } from "@/lib/analytics";
+import { findListing } from "@/lib/catalog";
+import { QUOTE_INTENT_EVENT, type QuoteIntent } from "@/lib/quote-intent";
 import { useToast } from "@/hooks/use-toast";
 import { CATEGORY_FORMS, NOTE_INTENT, PROPERTY_INTENT, formSlugForPath } from "../../../shared/quote-fields";
 
@@ -26,9 +28,6 @@ interface LeadFormProps {
   variant?: "default" | "hero" | "compact";
 }
 
-/** Lets a button elsewhere on the page preselect "I want to" (e.g. the properties call to action). */
-export const QUOTE_INTENT_EVENT = "quote-intent";
-
 const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
   const location = useLocation();
   const { toast } = useToast();
@@ -37,8 +36,9 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
   const slug = formSlugForPath(location.pathname);
   const config = slug ? CATEGORY_FORMS[slug] : undefined;
   const onCategoryHub = location.pathname.split("/").filter(Boolean).length === 1;
+  // On a listing's own page the visitor is most likely buying it.
   const defaultIntent =
-    slug === "properties" ? (onCategoryHub ? NOTE_INTENT : PROPERTY_INTENT) : slug === "private-islands" && offer ? "Buy" : "";
+    slug === "properties" ? (onCategoryHub ? NOTE_INTENT : PROPERTY_INTENT) : slug && offer && findListing(slug, offer) && config?.intents.some((o) => o.value === "Buy") ? "Buy" : "";
 
   const [formData, setFormData] = useState<FormData>({ name: "", email: "", phone: "", notes: "" });
   const [requestType, setRequestType] = useState(defaultIntent);
@@ -49,9 +49,14 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [honeypot, setHoneypot] = useState("");
+  const [about, setAbout] = useState("");
 
   useEffect(() => {
-    const onIntent = (e: Event) => setRequestType((e as CustomEvent<string>).detail);
+    const onIntent = (e: Event) => {
+      const { intent, about: clicked } = (e as CustomEvent<QuoteIntent>).detail;
+      setRequestType(intent);
+      setAbout(clicked ?? "");
+    };
     window.addEventListener(QUOTE_INTENT_EVENT, onIntent);
     return () => window.removeEventListener(QUOTE_INTENT_EVENT, onIntent);
   }, []);
@@ -104,7 +109,7 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
       category: slug || "",
       requestType,
       extras: shownExtras,
-      offer: offer || "",
+      offer: about || offer || "",
       city: offerCity || "",
       dates,
       pagePath: location.pathname,
@@ -131,6 +136,7 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
       setTimeout(() => {
         setFormData({ name: "", email: "", phone: "", notes: "" });
         setExtras({});
+        setAbout("");
         setRequestType(defaultIntent);
         setStartDate(undefined);
         setEndDate(undefined);
@@ -222,6 +228,15 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
         />
         {errors.phone && <p className={errorClasses}>{errors.phone}</p>}
       </div>
+
+      {about && (
+        <p className="flex items-start justify-between gap-3 rounded border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-foreground">
+          <span>{about}</span>
+          <button type="button" onClick={() => setAbout("")} className="text-muted-foreground hover:text-foreground">
+            Remove
+          </button>
+        </p>
+      )}
 
       {config && (
         <CategoryFields

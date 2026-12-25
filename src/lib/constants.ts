@@ -35,6 +35,8 @@ export interface Offer {
   irresistibleOffer?: string;
   /** Direct photo URL for the card and hero. */
   image?: string;
+  /** True for real-inventory listings (shown as price cards), false/absent for city or market pages. */
+  isListing?: boolean;
 }
 
 export interface Category {

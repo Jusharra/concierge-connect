@@ -1,0 +1,312 @@
+[
+  {
+    "id": "sample-sample-light-jet",
+    "slug": "sample-light-jet",
+    "name": "Sample: Light Jet, 2015",
+    "categorySlug": "private-air",
+    "region": "Los Angeles, CA",
+    "price": null,
+    "priceLabel": "Starting at $3,200,000",
+    "rentLabel": "",
+    "summary": "Seven-seat light jet, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "7 seats",
+      "2,100 total flight hours"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-midsize-jet",
+    "slug": "sample-midsize-jet",
+    "name": "Sample: Midsize Jet, 2012",
+    "categorySlug": "private-air",
+    "region": "Miami, FL",
+    "price": null,
+    "priceLabel": "Starting at $6,500,000",
+    "rentLabel": "",
+    "summary": "Eight-seat midsize jet, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "8 seats",
+      "3,400 total flight hours"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-turboprop",
+    "slug": "sample-turboprop",
+    "name": "Sample: Turboprop, 2018",
+    "categorySlug": "private-air",
+    "region": "Aspen, CO",
+    "price": null,
+    "priceLabel": "Starting at $2,400,000",
+    "rentLabel": "",
+    "summary": "Short-runway turboprop, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "6 seats",
+      "900 total flight hours"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-motor-yacht-60",
+    "slug": "sample-motor-yacht-60",
+    "name": "Sample: 60 ft Motor Yacht",
+    "categorySlug": "yachts",
+    "region": "Miami, FL",
+    "price": null,
+    "priceLabel": "Starting at $1,400,000",
+    "rentLabel": "Starting at $4,500 per day",
+    "summary": "Three-cabin motor yacht, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "60 ft",
+      "3 cabins"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-motor-yacht-90",
+    "slug": "sample-motor-yacht-90",
+    "name": "Sample: 90 ft Motor Yacht",
+    "categorySlug": "yachts",
+    "region": "Monaco",
+    "price": null,
+    "priceLabel": "Starting at $4,900,000",
+    "rentLabel": "Starting at $14,000 per day",
+    "summary": "Crewed motor yacht, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "90 ft",
+      "4 cabins"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-sailing-yacht",
+    "slug": "sample-sailing-yacht",
+    "name": "Sample: 52 ft Sailing Yacht",
+    "categorySlug": "yachts",
+    "region": "St. Tropez, France",
+    "price": null,
+    "priceLabel": "Starting at $780,000",
+    "rentLabel": "Starting at $2,800 per day",
+    "summary": "Sailing yacht, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "52 ft",
+      "3 cabins"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-supercar",
+    "slug": "sample-supercar",
+    "name": "Sample: Supercar, 2021",
+    "categorySlug": "exotic-cars",
+    "region": "Los Angeles, CA",
+    "price": null,
+    "priceLabel": "Starting at $240,000",
+    "rentLabel": "Starting at $1,500 per day",
+    "summary": "Two-seat supercar, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "8,000 miles"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-grand-tourer",
+    "slug": "sample-grand-tourer",
+    "name": "Sample: Grand Tourer, 2022",
+    "categorySlug": "exotic-cars",
+    "region": "Miami, FL",
+    "price": null,
+    "priceLabel": "Starting at $185,000",
+    "rentLabel": "Starting at $950 per day",
+    "summary": "Grand touring coupe, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "5,500 miles"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-luxury-suv",
+    "slug": "sample-luxury-suv",
+    "name": "Sample: Luxury SUV, 2023",
+    "categorySlug": "exotic-cars",
+    "region": "New York, NY",
+    "price": null,
+    "priceLabel": "Starting at $210,000",
+    "rentLabel": "Starting at $800 per day",
+    "summary": "Full-size luxury SUV, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "3,200 miles"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-desert-home",
+    "slug": "sample-desert-home",
+    "name": "Sample: Desert Home on Terms",
+    "categorySlug": "properties",
+    "region": "Scottsdale, AZ",
+    "price": null,
+    "priceLabel": "Starting at $1,250,000",
+    "rentLabel": "",
+    "summary": "Four-bedroom home offered on terms, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "4 bedrooms",
+      "Seller pays over time available"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-airpark-home",
+    "slug": "sample-airpark-home",
+    "name": "Sample: Airpark Home with Hangar",
+    "categorySlug": "properties",
+    "region": "Malibu, CA",
+    "price": null,
+    "priceLabel": "Starting at $2,100,000",
+    "rentLabel": "",
+    "summary": "Fly-in community home, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "3 bedrooms",
+      "Private hangar"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-cay",
+    "slug": "sample-cay",
+    "name": "Sample: Private Cay",
+    "categorySlug": "private-islands",
+    "region": "Exumas, Bahamas",
+    "price": null,
+    "priceLabel": "Starting at $5,500,000",
+    "rentLabel": "",
+    "summary": "Small private cay, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "12 acres",
+      "Deep-water dock"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-island-retreat",
+    "slug": "sample-island-retreat",
+    "name": "Sample: Island Retreat",
+    "categorySlug": "private-islands",
+    "region": "Balearics, Spain",
+    "price": null,
+    "priceLabel": "Starting at $9,800,000",
+    "rentLabel": "",
+    "summary": "Island with main house, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "40 acres",
+      "Main house"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-hvac-business",
+    "slug": "sample-hvac-business",
+    "name": "Sample: HVAC Company",
+    "categorySlug": "business-acquisitions",
+    "region": "Fresno, CA",
+    "price": null,
+    "priceLabel": "Starting at $900,000",
+    "rentLabel": "",
+    "summary": "Owner-operated HVAC company, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "12 years trading"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  },
+  {
+    "id": "sample-sample-storage-business",
+    "slug": "sample-storage-business",
+    "name": "Sample: Cold Storage Company",
+    "categorySlug": "business-acquisitions",
+    "region": "Allentown, PA",
+    "price": null,
+    "priceLabel": "Starting at $2,300,000",
+    "rentLabel": "",
+    "summary": "Cold storage and logistics company, sample entry.",
+    "description": [
+      "This is a sample listing that shows how a real one will look. It is not for sale."
+    ],
+    "highlights": [
+      "20 years trading"
+    ],
+    "photoUrl": "",
+    "offerText": "",
+    "sample": true
+  }
+]

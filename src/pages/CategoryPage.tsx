@@ -1,13 +1,15 @@
 import { useParams, Link } from "react-router-dom";
 import NotFound from "./NotFound";
-import { categoryIsIndexable } from "@/lib/catalog";
+import { categoryIsIndexable, findListing } from "@/lib/catalog";
 import { motion } from "framer-motion";
 import { ArrowRight, Phone } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import SectionHeading from "@/components/ui/SectionHeading";
 import OfferCard from "@/components/ui/OfferCard";
 import CityCard from "@/components/ui/CityCard";
-import LeadForm, { QUOTE_INTENT_EVENT } from "@/components/ui/LeadForm";
+import LeadForm from "@/components/ui/LeadForm";
+import ListingCard from "@/components/offer/ListingCard";
+import { chooseQuoteIntent } from "@/lib/quote-intent";
 import { SITE_NAME, PHONE_NUMBER, PHONE_HREF, CATEGORIES } from "@/lib/constants";
 import { getOfferImage } from "@/lib/offerImages";
 
@@ -38,7 +40,7 @@ const quoteIntro: Record<string, string> = {
   properties: "Receiving payments on a property you sold? Send us your note details. To ask about a property or selling on terms, choose that option instead.",
 };
 
-const chooseIntent = (intent: string) => () => window.dispatchEvent(new CustomEvent(QUOTE_INTENT_EVENT, { detail: intent }));
+const chooseIntent = (intent: string) => () => chooseQuoteIntent({ intent });
 
 const CategoryPage = () => {
   const { categoryId } = useParams<{ categoryId: string }>();
@@ -50,6 +52,10 @@ const CategoryPage = () => {
   }
 
   const heroImage = categoryImages[category.id];
+  const listings = category.offers.filter((o) => o.isListing).map((o) => findListing(category.id, o.slug)!).filter(Boolean);
+  const cityOffers = category.offers.filter((o) => !o.isListing);
+  // With listings to show, an empty "by city" list is left out.
+  const showCityOffers = !category.listingBased && !(cityOffers.length === 0 && (listings.length > 0 || category.id === "private-air"));
 
   return (
     <>
@@ -122,9 +128,9 @@ const CategoryPage = () => {
                     <ArrowRight className="w-5 h-5" />
                   </a>
                 )}
-                {category.id !== "private-air" && (
-                  <a href="#offers" className={category.id === "properties" ? "luxury-btn-outline" : "luxury-btn-primary"}>
-                    View Offers
+                {(listings.length > 0 || category.id !== "private-air") && (
+                  <a href={listings.length > 0 ? "#listings" : "#offers"} className={category.id === "properties" ? "luxury-btn-outline" : "luxury-btn-primary"}>
+                    {listings.length > 0 ? "View Listings" : "View Offers"}
                     <ArrowRight className="w-5 h-5" />
                   </a>
                 )}
@@ -137,22 +143,41 @@ const CategoryPage = () => {
           </div>
         </section>
 
-        {/* Offers Section (Private Air now sells and lists aircraft, so an empty "by city" list is not shown) */}
-        {!(category.id === "private-air" && category.offers.length === 0) && (
+        {(listings.length > 0 || category.listingBased) && (
+          <section id="listings" className="section-padding bg-gradient-dark scroll-mt-20">
+            <div className="container-luxury">
+              <SectionHeading
+                label="Listings"
+                title={`${category.name} Available Now`}
+                description="Each one is priced to buy, and to rent where offered. Prices are starting-at figures; ask for a quote on any of them."
+              />
+              {listings.length === 0 ? (
+                <p className="text-center text-muted-foreground">
+                  No listings are available at the moment. Tell us what you are looking for below and we will come back to you.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {listings.map((l) => (
+                    <ListingCard key={l.slug} listing={l} image={l.photoUrl || getOfferImage(l.slug) || heroImage} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* City and market pages */}
+        {showCityOffers && (
         <section id="offers" className="section-padding bg-gradient-dark">
           <div className="container-luxury">
             <SectionHeading
-              label={category.listingBased ? "Listings" : category.id === "properties" ? "Markets" : category.id === "business-acquisitions" ? "Verticals" : "Available Access"}
-              title={category.listingBased
-                ? `${category.name} Available Now`
-                : category.id === "properties" 
+              label={category.id === "properties" ? "Markets" : category.id === "business-acquisitions" ? "Verticals" : "Available Access"}
+              title={category.id === "properties" 
                 ? "Explore Property Markets" 
                 : category.id === "business-acquisitions"
                   ? "Business Transition Opportunities"
                   : `${category.name} by City`}
-              description={category.listingBased
-                ? "Each island is listed individually with its own details and a starting price. Select one to learn more."
-                : category.id === "properties"
+              description={category.id === "properties"
                 ? "Private access to luxury homes through structured terms. Select a market to explore opportunities."
                 : category.id === "business-acquisitions"
                   ? "Seller-financed transitions in established, owner-operated businesses. Select a vertical to learn more."
@@ -164,25 +189,8 @@ const CategoryPage = () => {
                 ? "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
                 : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
             }`}>
-              {category.listingBased && category.offers.length === 0 && (
-                <p className="md:col-span-2 lg:col-span-3 text-center text-muted-foreground">
-                  No listings are available at the moment. Tell us what you are looking for below and we will come back to you.
-                </p>
-              )}
-              {category.offers.map((offer, index) => (
-                category.listingBased ? (
-                  <CityCard
-                    key={offer.slug}
-                    title={offer.title}
-                    city={offer.city}
-                    href={`${category.href}/${offer.slug}/`}
-                    image={offer.image || heroImage}
-                    index={index}
-                    variant="listing"
-                    priceLabel={offer.price}
-                    offerText={offer.irresistibleOffer}
-                  />
-                ) : category.id === "properties" || category.id === "business-acquisitions" ? (
+              {cityOffers.map((offer, index) => (
+                category.id === "properties" || category.id === "business-acquisitions" ? (
                   <CityCard
                     key={offer.slug}
                     title={offer.title}

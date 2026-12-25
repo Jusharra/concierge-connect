@@ -12,14 +12,16 @@ const getLocationsWithOffers = () => {
   
   CATEGORIES.forEach(category => {
     category.offers.forEach(offer => {
-      const existing = locationMap.get(offer.city) || { city: offer.city, offers: [] };
+      // listings say "Miami, FL"; file them under the same city as "Miami"
+      const city = offer.isListing ? offer.city.split(",")[0].trim() : offer.city;
+      const existing = locationMap.get(city) || { city, offers: [] };
       existing.offers.push({
         category: category.name,
         categoryId: category.id,
         slug: offer.slug,
         title: offer.title,
       });
-      locationMap.set(offer.city, existing);
+      locationMap.set(city, existing);
     });
   });
   

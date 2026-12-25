@@ -148,22 +148,24 @@ export const complianceForPackage = (pkg: PackageData): ComplianceCheck => compl
 export const buildCategories = (legacy: Category[]): Category[] =>
   legacy.map((cat) => {
     const asset = DATA.assetTypes.find((a) => a.categorySlug === cat.id);
-    if (!asset?.bookable) {
-      // properties / business acquisitions stay exactly as they were; listing categories gain their Live listings
-      const listings = DATA.listings.filter((l) => l.categorySlug === cat.id);
-      if (listings.length === 0) return cat;
-      const fromListings: Offer[] = listings.map((l) => ({
+    // Bookable categories list their published city pages; properties, businesses and islands keep
+    // their own entries. Listings (real inventory) are added to whichever category they belong to.
+    const offers: Offer[] = asset?.bookable
+      ? publishedOffers()
+          .filter((o) => o.categoryId === cat.id)
+          .map((o) => ({ city: o.location.city, slug: o.offerSlug, title: o.pkg.name }))
+      : cat.offers;
+    const listings: Offer[] = DATA.listings
+      .filter((l) => l.categorySlug === cat.id)
+      .map((l) => ({
         city: l.region || cat.name,
         slug: l.slug,
         title: l.name,
         price: l.priceLabel || undefined,
         irresistibleOffer: l.offerText || undefined,
         image: l.photoUrl || undefined,
+        isListing: true,
       }));
-      return { ...cat, offers: [...cat.offers, ...fromListings] };
-    }
-    const offers: Offer[] = publishedOffers()
-      .filter((o) => o.categoryId === cat.id)
-      .map((o) => ({ city: o.location.city, slug: o.offerSlug, title: o.pkg.name }));
-    return { ...cat, offers };
+    if (!asset?.bookable && listings.length === 0) return cat;
+    return { ...cat, offers: [...offers, ...listings] };
   });

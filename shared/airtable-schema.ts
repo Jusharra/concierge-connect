@@ -203,6 +203,11 @@ export const F = {
 /** Listings "Category" choice name -> the site's category slug (URL segment). Add a row per new choice. */
 export const LISTINGS_CATEGORY_SLUG: Record<string, string> = {
   "Private Islands": "private-islands",
+  "Private Air": "private-air",
+  Yachts: "yachts",
+  "Exotic Cars": "exotic-cars",
+  Properties: "properties",
+  "Business Acquisitions": "business-acquisitions",
 };
 
 /** Field IDs that must never be requested from, or copied out of, the Listings table. */

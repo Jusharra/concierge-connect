@@ -138,6 +138,10 @@ export interface ListingData {
   photoUrl: string;
   /** Present only when Irresistible Offer Active is ticked. */
   offerText: string;
+  /** Rental rate, when the item is also offered for rent (yachts, exotic cars). "" or absent = not for rent. */
+  rentLabel?: string;
+  /** Placeholder shown on preview builds only (scripts/add-sample-listings.ts). */
+  sample?: boolean;
 }
 
 export interface SiteData {
