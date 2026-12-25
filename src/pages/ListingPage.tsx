@@ -8,6 +8,7 @@ import { CATEGORIES, PHONE_HREF, PHONE_NUMBER } from "@/lib/constants";
 import { categoryHeroImages } from "@/lib/offerImages";
 import { breadcrumbLd } from "@/lib/seo-templates";
 import { listingDescription, listingLd, listingPath, listingTitle } from "@/lib/listing-seo";
+import { quoteFromListing } from "@/lib/quote-intent";
 import type { ListingData } from "../../shared/data-types";
 
 /**
@@ -34,7 +35,8 @@ const ListingPage = ({ listing }: { listing: ListingData }) => {
         description={listingDescription(listing)}
         path={path}
         image={image}
-        jsonLd={[listingLd(listing, categoryName), breadcrumbLd(crumbs)]}
+        noindex={listing.sample}
+        jsonLd={listing.sample ? [] : [listingLd(listing, categoryName), breadcrumbLd(crumbs)]}
       />
 
       <section className="relative min-h-[60vh] flex items-center">
@@ -57,16 +59,29 @@ const ListingPage = ({ listing }: { listing: ListingData }) => {
             )}
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold text-foreground mb-4">{listing.name}</h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-6 max-w-2xl">{listing.summary}</p>
-            <p className="mb-8 text-2xl font-display font-semibold text-primary">
+            <p className="mb-2 text-2xl font-display font-semibold text-primary">
+              {listing.rentLabel ? "Buy: " : ""}
               {listing.priceLabel || "Price available on request"}
             </p>
+            {listing.rentLabel && <p className="text-xl font-display font-semibold text-primary">Rent: {listing.rentLabel}</p>}
+            <div className="mb-8" />
             <div className="flex flex-col sm:flex-row gap-4">
               <a
                 href="#request-form"
+                onClick={() => quoteFromListing(listing, "Buy")}
                 className="inline-flex items-center justify-center px-8 py-4 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 transition-colors"
               >
-                Ask About This Island
+                Get a Quote to Buy
               </a>
+              {listing.rentLabel && (
+                <a
+                  href="#request-form"
+                  onClick={() => quoteFromListing(listing, "Rent")}
+                  className="inline-flex items-center justify-center px-8 py-4 border border-primary text-primary font-semibold rounded-lg hover:bg-primary/10 transition-colors"
+                >
+                  Get a Quote to Rent
+                </a>
+              )}
               <a
                 href={PHONE_HREF}
                 className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-border bg-background/50 backdrop-blur-sm text-foreground font-semibold rounded-lg hover:bg-muted transition-colors"
@@ -124,7 +139,7 @@ const ListingPage = ({ listing }: { listing: ListingData }) => {
             <div className="lg:col-span-1">
               <div id="request-form" className="sticky top-24 space-y-6">
                 <div className="bg-card border border-border rounded-lg p-6">
-                  <h3 className="text-xl font-display font-semibold text-foreground mb-2">Ask About This Island</h3>
+                  <h3 className="text-xl font-display font-semibold text-foreground mb-2">Get a quote on this</h3>
                   <p className="text-sm text-muted-foreground mb-6">Share your details and we will come back to you with more information.</p>
                   <LeadForm category={categoryName} offer={listing.name} variant="hero" />
                 </div>

@@ -1,27 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Send, Check, Loader2, CalendarIcon } from "lucide-react";
+import { Send, Check, Loader2 } from "lucide-react";
 import { z } from "zod";
-import { format } from "date-fns";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import CategoryFields, { datesText, errorClasses, fieldsFor, inputClasses, labelClasses, showsRentDates } from "@/components/forms/CategoryFields";
 import { getAttribution } from "@/lib/attribution";
 import { track } from "@/lib/analytics";
+import { publishedListings } from "@/lib/catalog";
+import { QUOTE_INTENT_EVENT, type QuoteIntent } from "@/lib/quote-intent";
 import { useToast } from "@/hooks/use-toast";
+import { CATEGORY_FORMS, NOTE_INTENT, PROPERTY_INTENT, formSlugForPath } from "../../../shared/quote-fields";
 
 // Form validation schema
 const formSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
   email: z.string().trim().email("Please enter a valid email").max(255),
   phone: z.string().trim().min(10, "Please enter a valid phone number").max(20),
-  city: z.string().trim().min(2, "Please enter your city").max(100),
   notes: z.string().max(1000).optional(),
 });
 
@@ -34,66 +28,90 @@ interface LeadFormProps {
   variant?: "default" | "hero" | "compact";
 }
 
-const LeadForm = ({ category, offer, offerCity, variant = "default" }: LeadFormProps) => {
+const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
   const location = useLocation();
   const { toast } = useToast();
-  const [formData, setFormData] = useState<FormData>({
-    name: "",
-    email: "",
-    phone: "",
-    city: offerCity || "",
-    notes: "",
-  });
+
+  // Which questions to ask comes from the page: category pages and the pages beneath them.
+  const slug = formSlugForPath(location.pathname);
+  const config = slug ? CATEGORY_FORMS[slug] : undefined;
+  const onCategoryHub = location.pathname.split("/").filter(Boolean).length === 1;
+  // On a listing's own page the visitor is most likely buying it.
+  const defaultIntent =
+    slug === "properties" ? (onCategoryHub ? NOTE_INTENT : PROPERTY_INTENT) : publishedListings().some((l) => l.categorySlug === slug && l.name === offer) && config?.intents.some((o) => o.value === "Buy") ? "Buy" : "";
+
+  const [formData, setFormData] = useState<FormData>({ name: "", email: "", phone: "", notes: "" });
+  const [requestType, setRequestType] = useState(defaultIntent);
+  const [extras, setExtras] = useState<Record<string, string>>({});
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
-  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [honeypot, setHoneypot] = useState("");
+  const [about, setAbout] = useState("");
+
+  useEffect(() => {
+    const onIntent = (e: Event) => {
+      const { intent, about: clicked } = (e as CustomEvent<QuoteIntent>).detail;
+      setRequestType(intent);
+      setAbout(clicked ?? "");
+    };
+    window.addEventListener(QUOTE_INTENT_EVENT, onIntent);
+    return () => window.removeEventListener(QUOTE_INTENT_EVENT, onIntent);
+  }, []);
+
+  const fields = fieldsFor(config, requestType);
+
+  const clearError = (name: string) => {
+    if (errors[name]) setErrors(prev => ({ ...prev, [name]: undefined }));
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-    // Clear error when user starts typing
-    if (errors[name as keyof FormData]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }));
-    }
+    clearError(name);
+  };
+
+  const setExtra = (name: string, value: string) => {
+    setExtras(prev => ({ ...prev, [name]: value }));
+    clearError(name);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrors({});
 
     // Validate form
+    const fieldErrors: Record<string, string> = {};
     const result = formSchema.safeParse(formData);
     if (!result.success) {
-      const fieldErrors: Partial<Record<keyof FormData, string>> = {};
       result.error.errors.forEach(err => {
-        if (err.path[0]) {
-          fieldErrors[err.path[0] as keyof FormData] = err.message;
-        }
+        if (err.path[0]) fieldErrors[String(err.path[0])] = err.message;
       });
-      setErrors(fieldErrors);
-      return;
     }
+    if (config && !requestType) fieldErrors.requestType = "Please choose one";
+    for (const f of fields) {
+      if (f.required && !(extras[f.name] || "").trim()) fieldErrors[f.name] = `Please enter the ${f.label.toLowerCase()}`;
+    }
+    setErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length > 0) return;
 
     setIsSubmitting(true);
 
-    // The server resolves asset type, location and package from the page path (our own data),
-    // so the browser never sends record IDs, prices or partner details.
-    const dates =
-      startDate && endDate
-        ? `${format(startDate, "yyyy-MM-dd")} to ${format(endDate, "yyyy-MM-dd")}`
-        : startDate
-          ? format(startDate, "yyyy-MM-dd")
-          : "";
+    const dates = showsRentDates(config, requestType) ? datesText(startDate, endDate) : "";
+    // Only what is on screen for the current choice is sent.
+    const shownExtras = Object.fromEntries(fields.map(f => [f.name, extras[f.name] || ""]).filter(([, v]) => v));
     const submissionData = {
       name: formData.name,
       email: formData.email,
       phone: formData.phone,
-      city: offerCity || "", // context only: the visitor's own city goes in the notes
+      notes: formData.notes || "",
+      category: slug || "",
+      requestType,
+      extras: shownExtras,
+      offer: about || offer || "",
+      city: offerCity || "",
       dates,
-      notes: [formData.notes, `Customer's city: ${formData.city}`].filter(Boolean).join("\n\n"),
       pagePath: location.pathname,
       website: honeypot, // bot trap: must stay empty
       ...getAttribution(),
@@ -106,7 +124,7 @@ const LeadForm = ({ category, offer, offerCity, variant = "default" }: LeadFormP
         body: JSON.stringify(submissionData),
       });
       if (!res.ok) throw new Error(`quote-request ${res.status}`);
-      track("quote_submit", { city: offerCity, category, offer, form: "lead_form" });
+      track("quote_submit", { city: offerCity, category: slug, offer, form: "lead_form" });
 
       setIsSuccess(true);
       toast({
@@ -116,18 +134,16 @@ const LeadForm = ({ category, offer, offerCity, variant = "default" }: LeadFormP
 
       // Reset after success
       setTimeout(() => {
-        setFormData({
-          name: "",
-          email: "",
-          phone: "",
-          city: offerCity || "",
-          notes: "",
-        });
+        setFormData({ name: "", email: "", phone: "", notes: "" });
+        setExtras({});
+        setAbout("");
+        setRequestType(defaultIntent);
         setStartDate(undefined);
         setEndDate(undefined);
         setIsSuccess(false);
       }, 5000);
     } catch (error) {
+      // What the visitor typed stays in the form.
       console.error("Form submission error:", error);
       toast({
         title: "Submission Error",
@@ -139,16 +155,13 @@ const LeadForm = ({ category, offer, offerCity, variant = "default" }: LeadFormP
     }
   };
 
-  const inputClasses = "w-full bg-input border border-border rounded px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors";
-  const labelClasses = "block text-sm font-medium text-foreground mb-2";
-  const errorClasses = "text-destructive text-xs mt-1";
-
   return (
     <motion.form
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
       onSubmit={handleSubmit}
+      noValidate
       className={`
         ${variant === "hero" ? "luxury-card p-8 md:p-10" : ""}
         ${variant === "compact" ? "space-y-4" : "space-y-5"}
@@ -156,7 +169,7 @@ const LeadForm = ({ category, offer, offerCity, variant = "default" }: LeadFormP
     >
       {variant !== "compact" && (
         <div className="mb-6">
-          <h3 className="heading-card text-foreground mb-2">Request Access</h3>
+          <h3 className="heading-card text-foreground mb-2">Get a quote</h3>
           <p className="text-muted-foreground text-sm">
             Complete the form below and our concierge team will reach out within 24 hours.
           </p>
@@ -201,112 +214,62 @@ const LeadForm = ({ category, offer, offerCity, variant = "default" }: LeadFormP
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div>
-          <label htmlFor="phone" className={labelClasses}>Phone *</label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            placeholder="+1 (555) 000-0000"
-            className={inputClasses}
-            required
-          />
-          {errors.phone && <p className={errorClasses}>{errors.phone}</p>}
-        </div>
-
-        <div>
-          <label htmlFor="city" className={labelClasses}>Your City *</label>
-          <input
-            type="text"
-            id="city"
-            name="city"
-            value={formData.city}
-            onChange={handleChange}
-            placeholder="Miami"
-            className={inputClasses}
-            required
-          />
-          {errors.city && <p className={errorClasses}>{errors.city}</p>}
-        </div>
+      <div>
+        <label htmlFor="phone" className={labelClasses}>Phone *</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          value={formData.phone}
+          onChange={handleChange}
+          placeholder="+1 (555) 000-0000"
+          className={inputClasses}
+          required
+        />
+        {errors.phone && <p className={errorClasses}>{errors.phone}</p>}
       </div>
 
+      {about && (
+        <p className="flex items-start justify-between gap-3 rounded border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-foreground">
+          <span>{about}</span>
+          <button type="button" onClick={() => setAbout("")} className="text-muted-foreground hover:text-foreground">
+            Remove
+          </button>
+        </p>
+      )}
+
+      {config && (
+        <CategoryFields
+          config={config}
+          intent={requestType}
+          onIntent={(v) => {
+            setRequestType(v);
+            clearError("requestType");
+          }}
+          values={extras}
+          onValue={setExtra}
+          startDate={startDate}
+          endDate={endDate}
+          onStartDate={setStartDate}
+          onEndDate={setEndDate}
+          errors={errors}
+        />
+      )}
+
       {variant !== "compact" && (
-        <>
-          {/* Date Range Picker */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label className={labelClasses}>Start Date</label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal bg-input border-border hover:bg-input/80 hover:border-gold",
-                      !startDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {startDate ? format(startDate, "PPP") : <span>Select start date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 bg-card border-border" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={startDate}
-                    onSelect={setStartDate}
-                    disabled={(date) => date < new Date()}
-                    initialFocus
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-
-            <div>
-              <label className={labelClasses}>End Date</label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal bg-input border-border hover:bg-input/80 hover:border-gold",
-                      !endDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {endDate ? format(endDate, "PPP") : <span>Select end date</span>}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0 bg-card border-border" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={endDate}
-                    onSelect={setEndDate}
-                    disabled={(date) => date < (startDate || new Date())}
-                    initialFocus
-                    className={cn("p-3 pointer-events-auto")}
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="notes" className={labelClasses}>Additional Notes</label>
-            <textarea
-              id="notes"
-              name="notes"
-              value={formData.notes}
-              onChange={handleChange}
-              placeholder="Tell us about your requirements..."
-              rows={4}
-              className={inputClasses}
-            />
-          </div>
-        </>
+        <div>
+          <label htmlFor="notes" className={labelClasses}>Details</label>
+          <textarea
+            id="notes"
+            name="notes"
+            value={formData.notes}
+            onChange={handleChange}
+            placeholder="Tell us about your requirements..."
+            rows={4}
+            maxLength={1000}
+            className={inputClasses}
+          />
+        </div>
       )}
 
       <button
@@ -327,7 +290,7 @@ const LeadForm = ({ category, offer, offerCity, variant = "default" }: LeadFormP
         ) : (
           <>
             <Send className="w-5 h-5" />
-            Request Private Access
+            Get a quote
           </>
         )}
       </button>

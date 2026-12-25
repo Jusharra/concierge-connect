@@ -89,7 +89,7 @@ const AccessPage = () => {
                         {category.description}
                       </p>
                       <div className="flex items-center gap-2 text-gold font-medium text-sm group-hover:gap-3 transition-all">
-                        <span>{category.listingBased ? (category.offers.length > 0 ? `Explore ${category.offers.length} ${category.offers.length === 1 ? "Listing" : "Listings"}` : "Request Private Access") : `Explore ${category.offers.length} Locations`}</span>
+                        <span>{category.offers.length === 0 ? "Request Private Access" : category.offers.every((o) => o.isListing) ? `Explore ${category.offers.length} ${category.offers.length === 1 ? "Listing" : "Listings"}` : `Explore ${category.offers.length} ${category.offers.some((o) => o.isListing) ? "Options" : "Locations"}`}</span>
                         <ArrowRight className="w-4 h-4" />
                       </div>
                     </div>

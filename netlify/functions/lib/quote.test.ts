@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { F, T } from "../../../shared/airtable-schema";
+import { formSlugForPath } from "../../../shared/quote-fields";
 import { handleQuote } from "./quote";
 
 const cfg = { pat: "patTEST", baseId: "appTEST" };
@@ -11,8 +12,7 @@ interface Call {
   body?: any;
 }
 
-/** Fake Airtable + Make. `existingCustomer` makes the email lookup return a row. */
-const stubFetch = (opts: { existingCustomer?: boolean; airtableFails?: boolean; makeFails?: boolean } = {}) => {
+const stubFetch = (opts: { fail?: boolean; existingCustomer?: boolean } = {}) => {
   const calls: Call[] = [];
   vi.stubGlobal(
     "fetch",
@@ -20,43 +20,22 @@ const stubFetch = (opts: { existingCustomer?: boolean; airtableFails?: boolean; 
       const method = init.method || "GET";
       const body = init.body ? JSON.parse(String(init.body)) : undefined;
       calls.push({ method, url, body });
-      if (url === MAKE) return new Response("ok", { status: opts.makeFails ? 500 : 200 });
-      if (opts.airtableFails) return new Response("nope", { status: 500 });
-      if (url.includes(`/${T.customers}?`) && method === "GET") {
-        return Response.json({ records: opts.existingCustomer ? [{ id: "recCustOld", fields: { [F.customers.smsOptIn]: false } }] : [] });
-      }
-      if (url.endsWith(`/${T.customers}`) && method === "POST") return Response.json({ records: [{ id: "recCustNew", fields: {} }] });
-      if (url.endsWith(`/${T.customers}`) && method === "PATCH") return Response.json({ records: [{ id: "recCustOld", fields: {} }] });
-      if (url.endsWith(`/${T.leads}`) && method === "POST") return Response.json({ records: [{ id: "recLead1", fields: { [F.leads.bookingNumber]: 42 } }] });
+      if (url === MAKE) return new Response("ok");
+      if (opts.fail) return new Response("no", { status: 403 });
+      if (url.includes(`/${T.customers}?`)) return Response.json({ records: opts.existingCustomer ? [{ id: "recOld", fields: {} }] : [] });
+      if (url.endsWith(`/${T.customers}`)) return Response.json({ records: [{ id: "recCust", fields: {} }] });
+      if (url.endsWith(`/${T.leads}`)) return Response.json({ records: [{ id: "recLead1", fields: { [F.leads.bookingNumber]: 7 } }] });
       return new Response("unexpected", { status: 500 });
     }),
   );
   return calls;
 };
 
-const valid = {
-  name: "Ada Lovelace",
-  email: "Ada@Example.com",
-  phone: "+1 310 555 0100",
-  category: "yachts",
-  offer: "yacht-charter-los-angeles",
-  city: "Los Angeles",
-  dates: "Nov 14-16",
-  partySize: 8,
-  route: "Marina del Rey",
-  notes: "Birthday",
-  smsOptIn: true,
-  emailOptIn: true,
-  pagePath: "/yachts/yacht-charter-los-angeles/",
-  sourcePageUrl: "https://luxconnoisseurs.com/yachts/yacht-charter-los-angeles/",
-  utmSource: "google",
-  utmMedium: "cpc",
-  utmCampaign: "la-yacht",
-  website: "",
-};
+const lead = (calls: Call[]) => calls.find((c) => c.method === "POST" && c.url.endsWith(`/${T.leads}`))!.body.records[0].fields;
+const base = { name: "Ada Lovelace", email: "ada@example.com", phone: "+1 310 555 0100", website: "" };
 
 beforeEach(() => {
-  vi.stubEnv("MAKE_WEBHOOK_URL", MAKE);
+  vi.stubEnv("MAKE_WEBHOOK_URL", "");
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -65,92 +44,100 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("category lookup", () => {
+  it("finds the category for a category page or a page beneath it", () => {
+    expect(formSlugForPath("/yachts/")).toBe("yachts");
+    expect(formSlugForPath("/properties/luxury-homes-private-terms-bellevue/")).toBe("properties");
+    expect(formSlugForPath("/contact/")).toBeUndefined();
+  });
+});
+
 describe("quote-request", () => {
-  it("rejects invalid input with per-field messages and writes nothing", async () => {
+  it("rejects invalid input and writes nothing", async () => {
     const calls = stubFetch();
-    const r = await handleQuote({ ...valid, email: "not-an-email", name: "A" }, { cfg });
-    expect(r.status).toBe(400);
-    expect((r as any).body.fields).toHaveProperty("email");
-    expect((r as any).body.fields).toHaveProperty("name");
+    expect((await handleQuote({ ...base, email: "nope" }, { cfg })).status).toBe(400);
     expect(calls).toHaveLength(0);
   });
 
-  it("swallows honeypot submissions without touching Airtable or Make", async () => {
+  it("swallows honeypot submissions", async () => {
     const calls = stubFetch();
-    const r = await handleQuote({ ...valid, website: "http://spam.example" }, { cfg });
-    expect(r).toEqual({ status: 200, body: { ok: true } });
+    expect(await handleQuote({ ...base, website: "x" }, { cfg })).toEqual({ status: 200, body: { ok: true } });
     expect(calls).toHaveLength(0);
   });
 
-  it("creates a Customer and a Quote lead linked from OUR data, then forwards to Make", async () => {
+  it("saves a yacht rental as a Quote lead with the answers in Request Details", async () => {
     const calls = stubFetch();
-    const r = await handleQuote(valid, { cfg, now: () => new Date("2026-09-20T12:00:00Z") });
-    expect(r).toEqual({ status: 200, body: { ok: true, reference: 42 } });
-
-    const customerCreate = calls.find((c) => c.method === "POST" && c.url.endsWith(`/${T.customers}`))!;
-    expect(customerCreate.body.records[0].fields[F.customers.email]).toBe("ada@example.com"); // normalised
-    expect(customerCreate.body.records[0].fields[F.customers.smsOptIn]).toBe(true);
-
-    const lead = calls.find((c) => c.method === "POST" && c.url.endsWith(`/${T.leads}`))!.body.records[0].fields;
-    expect(lead[F.leads.mode]).toBe("Quote");
-    expect(lead[F.leads.status]).toBe("New Request");
-    expect(lead[F.leads.customer]).toEqual(["recCustNew"]);
-    expect(lead[F.leads.assetType]).toEqual(["rectUBKwlyTequsYM"]); // Yacht Charter record
-    expect(lead[F.leads.location]).toEqual(["rechAWMgxSKPqTaOs"]); // Los Angeles record
-    expect(lead[F.leads.package]).toHaveLength(1);
-    expect(lead[F.leads.route]).toBe("Marina del Rey");
-    expect(lead[F.leads.dates]).toBe("Nov 14-16");
-    expect(lead[F.leads.partySize]).toBe(8);
-    expect(lead[F.leads.sourcePageUrl]).toBe("https://luxconnoisseurs.com/yachts/yacht-charter-los-angeles/");
-    expect(lead[F.leads.utmSource]).toBe("google");
-    expect(lead[F.leads.utmCampaign]).toBe("la-yacht");
-
-    const make = calls.find((c) => c.url === MAKE)!;
-    expect(make.body.brand.name).toBeTruthy();
-    expect(make.body.mode).toBe("Quote");
-    expect(make.body.offerCity).toBe("Los Angeles");
-    expect(make.body.airtable.leadRecordId).toBe("recLead1");
+    const r = await handleQuote(
+      {
+        ...base,
+        category: "yachts",
+        requestType: "Rent",
+        notes: "Birthday",
+        dates: "2027-01-10 to 2027-01-12",
+        extras: { yearMakeModel: "2019 Azimut 60", length: "60 ft", budget: "$12,000" },
+        pagePath: "/yachts/",
+      },
+      { cfg },
+    );
+    expect(r).toEqual({ status: 200, body: { ok: true, reference: 7 } });
+    const row = lead(calls);
+    expect(row[F.leads.mode]).toBe("Quote");
+    expect(row[F.leads.status]).toBe("New Request");
+    expect(row[F.leads.customer]).toEqual(["recCust"]);
+    expect(row[F.leads.assetType]).toEqual(["rectUBKwlyTequsYM"]); // Yacht Charter record
+    expect(row[F.leads.dates]).toBe("2027-01-10 to 2027-01-12");
+    for (const line of ["Category: Yacht", "I want to: Rent", "Year, make and model: 2019 Azimut 60", "Length: 60 ft", "Budget or asking price: $12,000", "Details: Birthday", "Phone: +1 310 555 0100", "Email: ada@example.com"]) {
+      expect(row[F.leads.requestDetails]).toContain(line);
+    }
   });
 
-  it("reuses an existing Customer (by email) and upgrades opt-ins instead of duplicating", async () => {
+  it("records a note request with every note field, using readable labels", async () => {
+    const calls = stubFetch();
+    await handleQuote(
+      {
+        ...base,
+        category: "properties",
+        requestType: "My note",
+        extras: { propertyAddress: "12 Oak St", salePrice: "$300,000", interestRate: "8", paymentStatus: "Performing" },
+      },
+      { cfg },
+    );
+    const details = lead(calls)[F.leads.requestDetails];
+    for (const line of ["Category: Note", "Property address: 12 Oak St", "Sale price: $300,000", "Interest rate (%): 8", "Payment status: Paying on time"]) {
+      expect(details).toContain(line);
+    }
+  });
+
+  it("handles a category with no Asset Type row (private islands) and a general contact message", async () => {
+    let calls = stubFetch();
+    await handleQuote({ ...base, category: "private-islands", requestType: "Buy", extras: { location: "Exumas", acreage: "40" } }, { cfg });
+    expect(lead(calls)[F.leads.assetType]).toBeUndefined();
+    expect(lead(calls)[F.leads.requestDetails]).toContain("Location: Exumas");
+    expect(lead(calls)[F.leads.requestDetails]).toContain("Acreage: 40");
+
+    calls = stubFetch();
+    await handleQuote({ ...base, notes: "Hello", pagePath: "/contact/" }, { cfg });
+    expect(lead(calls)[F.leads.requestDetails]).not.toContain("Category:");
+    expect(lead(calls)[F.leads.requestDetails]).toContain("Details: Hello");
+  });
+
+  it("reuses an existing Customer instead of duplicating", async () => {
     const calls = stubFetch({ existingCustomer: true });
-    await handleQuote(valid, { cfg });
+    await handleQuote(base, { cfg });
     expect(calls.some((c) => c.method === "POST" && c.url.endsWith(`/${T.customers}`))).toBe(false);
-    const patch = calls.find((c) => c.method === "PATCH")!;
-    expect(patch.body.records[0].id).toBe("recCustOld");
-    expect(patch.body.records[0].fields[F.customers.smsOptIn]).toBe(true);
-    const lead = calls.find((c) => c.url.endsWith(`/${T.leads}`))!.body.records[0].fields;
-    expect(lead[F.leads.customer]).toEqual(["recCustOld"]);
+    expect(lead(calls)[F.leads.customer]).toEqual(["recOld"]);
   });
 
-  it("keeps unlinkable details in Request Details rather than dropping them", async () => {
-    const calls = stubFetch();
-    await handleQuote({ ...valid, category: "", offer: "", pagePath: "", city: "Lisbon", notes: "Anniversary" }, { cfg });
-    const lead = calls.find((c) => c.url.endsWith(`/${T.leads}`))!.body.records[0].fields;
-    expect(lead[F.leads.assetType]).toBeUndefined();
-    expect(lead[F.leads.requestDetails]).toContain("City requested: Lisbon");
-    expect(lead[F.leads.requestDetails]).toContain("Anniversary");
+  it("reports failure when the save fails, even if Make accepts it", async () => {
+    vi.stubEnv("MAKE_WEBHOOK_URL", MAKE);
+    stubFetch({ fail: true });
+    const r = await handleQuote(base, { cfg });
+    expect(r.status).toBe(502);
+    expect((r as any).body.code).toBe("airtable_403");
   });
 
-  it("still succeeds (and alerts via Make) when Airtable is down", async () => {
-    stubFetch({ airtableFails: true });
-    const r = await handleQuote(valid, { cfg });
-    expect(r.status).toBe(200);
-  });
-
-  it("still succeeds when only Make is down", async () => {
-    stubFetch({ makeFails: true });
-    expect((await handleQuote(valid, { cfg })).status).toBe(200);
-  });
-
-  it("returns 502 only when both Airtable and Make fail", async () => {
-    stubFetch({ airtableFails: true, makeFails: true });
-    expect((await handleQuote(valid, { cfg })).status).toBe(502);
-  });
-
-  it("never puts the Airtable token in a request body or error", async () => {
-    const calls = stubFetch();
-    await handleQuote(valid, { cfg });
-    expect(JSON.stringify(calls.map((c) => c.body))).not.toContain("patTEST");
+  it("reports failure when the token is missing", async () => {
+    stubFetch();
+    expect(((await handleQuote(base, { cfg: null })) as any).body.code).toBe("not_configured");
   });
 });

@@ -35,6 +35,10 @@ export interface Offer {
   irresistibleOffer?: string;
   /** Direct photo URL for the card and hero. */
   image?: string;
+  /** True for real-inventory listings (shown as price cards), false/absent for city or market pages. */
+  isListing?: boolean;
+  /** A placeholder listing: shown, but kept out of search engines. */
+  isSample?: boolean;
 }
 
 export interface Category {
@@ -56,8 +60,8 @@ export const LEGACY_CATEGORIES: Category[] = [
   {
     id: "private-air",
     name: "Private Air",
-    tagline: "Transcend Commercial Travel",
-    description: "Access elite private aviation partners for charter flights, jet cards, and fractional ownership opportunities across North America and beyond.",
+    tagline: "Buy and Sell Aircraft",
+    description: "Buy or sell a private aircraft. Tell us what you fly or what you are looking for.",
     href: "/private-air",
     offers: [
       {
@@ -209,7 +213,7 @@ export const LEGACY_CATEGORIES: Category[] = [
     id: "yachts",
     name: "Yachts",
     tagline: "Command the Seas",
-    description: "Charter world-class motor yachts, sailing vessels, and superyachts in the most coveted destinations from the Caribbean to the Mediterranean.",
+    description: "Buy, rent or sell a yacht. Tell us the vessel or trip you have in mind.",
     href: "/yachts",
     offers: [
       {
@@ -368,7 +372,7 @@ export const LEGACY_CATEGORIES: Category[] = [
     id: "exotic-cars",
     name: "Exotic Cars",
     tagline: "Drive the Exceptional",
-    description: "Experience the world's most exclusive automobiles through curated rentals, driving experiences, and acquisition services.",
+    description: "Buy, rent or sell an exotic car. Tell us the car or dates you have in mind.",
     href: "/exotic-cars",
     offers: [
       {

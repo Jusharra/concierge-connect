@@ -88,6 +88,25 @@ export const offerImages: Record<string, string> = {
   "commercial-cleaning-business-kansas-city-missouri": businessKansasCity,
 };
 
+// Placeholder listings (preview builds only) borrow existing photos
+Object.assign(offerImages, {
+  "coming-soon-light-jet": jetLosAngeles,
+  "coming-soon-midsize-jet": jetMiami,
+  "coming-soon-turboprop": jetAspen,
+  "coming-soon-motor-yacht-60": yachtMiami,
+  "coming-soon-motor-yacht-90": yachtMonaco,
+  "coming-soon-sailing-yacht": yachtStTropez,
+  "coming-soon-supercar": carLosAngeles,
+  "coming-soon-grand-tourer": carMiami,
+  "coming-soon-luxury-suv": carNewYork,
+  "coming-soon-desert-home": propertyScottsdale,
+  "coming-soon-airpark-home": propertyBocaRaton,
+  "coming-soon-cay": yachtBahamas,
+  "coming-soon-island-retreat": yachtIbiza,
+  "coming-soon-hvac-business": businessTampa,
+  "coming-soon-storage-business": businessAllentown,
+});
+
 // Get image for an offer by slug
 export const getOfferImage = (slug: string): string | undefined => {
   return offerImages[slug];
