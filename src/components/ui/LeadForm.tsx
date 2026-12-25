@@ -6,7 +6,7 @@ import { z } from "zod";
 import CategoryFields, { datesText, errorClasses, fieldsFor, inputClasses, labelClasses, showsRentDates } from "@/components/forms/CategoryFields";
 import { getAttribution } from "@/lib/attribution";
 import { track } from "@/lib/analytics";
-import { findListing } from "@/lib/catalog";
+import { publishedListings } from "@/lib/catalog";
 import { QUOTE_INTENT_EVENT, type QuoteIntent } from "@/lib/quote-intent";
 import { useToast } from "@/hooks/use-toast";
 import { CATEGORY_FORMS, NOTE_INTENT, PROPERTY_INTENT, formSlugForPath } from "../../../shared/quote-fields";
@@ -38,7 +38,7 @@ const LeadForm = ({ offer, offerCity, variant = "default" }: LeadFormProps) => {
   const onCategoryHub = location.pathname.split("/").filter(Boolean).length === 1;
   // On a listing's own page the visitor is most likely buying it.
   const defaultIntent =
-    slug === "properties" ? (onCategoryHub ? NOTE_INTENT : PROPERTY_INTENT) : slug && offer && findListing(slug, offer) && config?.intents.some((o) => o.value === "Buy") ? "Buy" : "";
+    slug === "properties" ? (onCategoryHub ? NOTE_INTENT : PROPERTY_INTENT) : publishedListings().some((l) => l.categorySlug === slug && l.name === offer) && config?.intents.some((o) => o.value === "Buy") ? "Buy" : "";
 
   const [formData, setFormData] = useState<FormData>({ name: "", email: "", phone: "", notes: "" });
   const [requestType, setRequestType] = useState(defaultIntent);
