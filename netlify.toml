@@ -61,3 +61,41 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Pages replaced by the location lists (shared/service-locations.ts).
+[[redirects]]
+  from = "/properties/luxury-homes-structured-terms-scottsdale"
+  to = "/properties/"
+  status = 301
+[[redirects]]
+  from = "/properties/luxury-homes-private-terms-newport-beach"
+  to = "/properties/"
+  status = 301
+[[redirects]]
+  from = "/properties/executive-homes-structured-terms-naperville"
+  to = "/properties/"
+  status = 301
+[[redirects]]
+  from = "/properties/luxury-residences-flexible-terms-boca-raton"
+  to = "/properties/"
+  status = 301
+[[redirects]]
+  from = "/properties/luxury-homes-private-terms-bellevue"
+  to = "/properties/"
+  status = 301
+[[redirects]]
+  from = "/business-acquisitions/waste-management-business-columbus-ohio"
+  to = "/business-acquisitions/waste-management-business-cleveland-ohio/"
+  status = 301
+[[redirects]]
+  from = "/business-acquisitions/hvac-refrigeration-business-riverside-california"
+  to = "/business-acquisitions/hvac-refrigeration-business-los-angeles-california/"
+  status = 301
+[[redirects]]
+  from = "/business-acquisitions/cold-storage-logistics-business-allentown-pennsylvania"
+  to = "/business-acquisitions/cold-storage-logistics-business-philadelphia-pennsylvania/"
+  status = 301
+[[redirects]]
+  from = "/business-acquisitions/commercial-cleaning-business-kansas-city-missouri"
+  to = "/business-acquisitions/commercial-cleaning-business-dallas-texas/"
+  status = 301

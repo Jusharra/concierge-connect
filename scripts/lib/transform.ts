@@ -257,6 +257,8 @@ export const transformListings = (rows: AirtableRecord[]): ListingData[] => {
       priceLabel: listingPriceLabel(price, str(r.fields[F.listings.priceOverride])),
       // only where the quote form offers "Rent", so the button always has a matching choice
       rentLabel: CATEGORY_FORMS[c.categorySlug]?.intents.some((i) => i.value === "Rent") ? str(r.fields[F.listings.rentPrice]) : "",
+      markets: Array.isArray(r.fields[F.listings.market]) ? (r.fields[F.listings.market] as unknown[]).map(str).filter(Boolean) : [],
+      createdAt: r.createdTime ?? "",
       summary: c.summary,
       description: splitParagraphs(r.fields[F.listings.description]),
       highlights: splitLines(r.fields[F.listings.highlights]),

@@ -20,6 +20,7 @@ const ListingPage = ({ listing }: { listing: ListingData }) => {
   const category = CATEGORIES.find((c) => c.id === listing.categorySlug);
   const categoryName = category?.name ?? "Listings";
   const path = listingPath(listing);
+  const rentOnly = !listing.priceLabel && !!listing.rentLabel;
   const image = listing.photoUrl || categoryHeroImages[listing.categorySlug];
   const crumbs = [
     { name: "Home", path: "/" },
@@ -59,13 +60,16 @@ const ListingPage = ({ listing }: { listing: ListingData }) => {
             )}
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold text-foreground mb-4">{listing.name}</h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-6 max-w-2xl">{listing.summary}</p>
-            <p className="mb-2 text-2xl font-display font-semibold text-primary">
-              {listing.rentLabel ? "Buy: " : ""}
-              {listing.priceLabel || "Price available on request"}
-            </p>
+            {!rentOnly && (
+              <p className="mb-2 text-2xl font-display font-semibold text-primary">
+                {listing.rentLabel ? "Buy: " : ""}
+                {listing.priceLabel || "Price available on request"}
+              </p>
+            )}
             {listing.rentLabel && <p className="text-xl font-display font-semibold text-primary">Rent: {listing.rentLabel}</p>}
             <div className="mb-8" />
             <div className="flex flex-col sm:flex-row gap-4">
+              {!rentOnly && (
               <a
                 href="#request-form"
                 onClick={() => quoteFromListing(listing, "Buy")}
@@ -73,6 +77,7 @@ const ListingPage = ({ listing }: { listing: ListingData }) => {
               >
                 Get a Quote to Buy
               </a>
+              )}
               {listing.rentLabel && (
                 <a
                   href="#request-form"

@@ -20,6 +20,8 @@ import carMonaco from "@/assets/offers/car-monaco.jpg";
 import carNewYork from "@/assets/offers/car-new-york.jpg";
 
 // Property offer images
+import yachtCategory from "@/assets/category-yachts.jpg";
+import carCategory from "@/assets/category-exotic-cars.jpg";
 import propertyScottsdale from "@/assets/offers/property-scottsdale.jpg";
 import propertyNewportBeach from "@/assets/offers/property-newport-beach.jpg";
 import propertyNaperville from "@/assets/offers/property-naperville.jpg";
@@ -81,11 +83,11 @@ export const offerImages: Record<string, string> = {
   "luxury-homes-private-terms-bellevue": propertyBellevue,
   
   // Business Acquisitions
-  "waste-management-business-columbus-ohio": businessColumbus,
+  "waste-management-business-cleveland-ohio": businessColumbus,
   "hospice-senior-care-business-tampa-florida": businessTampa,
-  "hvac-refrigeration-business-riverside-california": businessRiverside,
-  "cold-storage-logistics-business-allentown-pennsylvania": businessAllentown,
-  "commercial-cleaning-business-kansas-city-missouri": businessKansasCity,
+  "hvac-refrigeration-business-los-angeles-california": businessRiverside,
+  "cold-storage-logistics-business-philadelphia-pennsylvania": businessAllentown,
+  "commercial-cleaning-business-dallas-texas": businessKansasCity,
 };
 
 // Placeholder listings (preview builds only) borrow existing photos
@@ -93,13 +95,13 @@ Object.assign(offerImages, {
   "coming-soon-light-jet": jetLosAngeles,
   "coming-soon-midsize-jet": jetMiami,
   "coming-soon-turboprop": jetAspen,
-  "coming-soon-motor-yacht-60": yachtMiami,
-  "coming-soon-motor-yacht-90": yachtMonaco,
-  "coming-soon-sailing-yacht": yachtStTropez,
+  "coming-soon-motor-yacht-60": yachtBahamas,
+  "coming-soon-motor-yacht-90": yachtMiami,
+  "coming-soon-sailing-yacht": yachtCategory,
   "coming-soon-supercar": carLosAngeles,
   "coming-soon-grand-tourer": carMiami,
-  "coming-soon-luxury-suv": carNewYork,
-  "coming-soon-desert-home": propertyScottsdale,
+  "coming-soon-luxury-suv": carCategory,
+  "coming-soon-home-on-terms": propertyNaperville,
   "coming-soon-airpark-home": propertyBocaRaton,
   "coming-soon-cay": yachtBahamas,
   "coming-soon-island-retreat": yachtIbiza,

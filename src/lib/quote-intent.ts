@@ -8,7 +8,10 @@ import type { ListingData } from "../../shared/data-types";
 export const QUOTE_INTENT_EVENT = "quote-intent";
 
 export interface QuoteIntent {
-  intent: string;
+  /** Left out to keep whatever is already chosen. */
+  intent?: string;
+  /** Filled into the form's location. */
+  location?: string;
   /** Recorded with the request, e.g. "Rent: 60 ft Motor Yacht". */
   about?: string;
 }

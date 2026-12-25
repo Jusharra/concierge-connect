@@ -5,33 +5,27 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { SITE_NAME, CATEGORIES } from "@/lib/constants";
 import { MapPin, ArrowRight } from "lucide-react";
 import PageHead from "@/components/seo/PageHead";
+import { SERVICE_LOCATIONS } from "../../shared/service-locations";
 
-// Build unique locations from all offers
+// One entry per city, listing the services offered there (shared/service-locations.ts).
 const getLocationsWithOffers = () => {
-  const locationMap = new Map<string, { city: string; offers: { category: string; categoryId: string; slug: string; title: string }[] }>();
-  
-  CATEGORIES.forEach(category => {
-    category.offers.forEach(offer => {
-      // listings say "Miami, FL"; file them under the same city as "Miami"
-      const city = offer.isListing ? offer.city.split(",")[0].trim() : offer.city;
-      const existing = locationMap.get(city) || { city, offers: [] };
-      existing.offers.push({
-        category: category.name,
-        categoryId: category.id,
-        slug: offer.slug,
-        title: offer.title,
-      });
-      locationMap.set(city, existing);
+  const locationMap = new Map<string, { city: string; offers: { category: string; href: string }[] }>();
+
+  CATEGORIES.forEach((category) => {
+    (SERVICE_LOCATIONS[category.id] ?? []).forEach((location) => {
+      const existing = locationMap.get(location.hub) || { city: location.hub, offers: [] };
+      existing.offers.push({ category: category.name, href: `/${category.id}/?location=${encodeURIComponent(location.name)}` });
+      locationMap.set(location.hub, existing);
     });
   });
-  
-  return Array.from(locationMap.values()).sort((a, b) => b.offers.length - a.offers.length);
+
+  return Array.from(locationMap.values()).sort((a, b) => b.offers.length - a.offers.length || a.city.localeCompare(b.city));
 };
 
 const locations = getLocationsWithOffers();
 
 // Featured locations for hero cards
-const featuredCities = ["Miami", "Los Angeles", "New York", "Monaco", "London"];
+const featuredCities = ["Miami", "Los Angeles", "Houston"];
 
 const LocationsPage = () => {
   const featured = locations.filter(loc => featuredCities.includes(loc.city));
@@ -41,7 +35,7 @@ const LocationsPage = () => {
     <>
       <PageHead
         title={`Locations | ${SITE_NAME}`}
-        description="Global luxury access in Miami, Los Angeles, New York, Monaco, London, and beyond. Private jets, yachts, exotic cars, and properties in the world's most prestigious destinations."
+        description="Aircraft, yachts, exotic cars, properties, private islands and business acquisitions, by city and state."
         path="/locations"
       />
 
@@ -101,7 +95,7 @@ const LocationsPage = () => {
                     {location.offers.slice(0, 3).map((offer, i) => (
                       <Link
                         key={i}
-                        to={`/${offer.categoryId}/${offer.slug}/`}
+                        to={offer.href}
                         className="flex items-center justify-between py-2 px-3 rounded bg-background/50 hover:bg-background transition-colors text-sm"
                       >
                         <span className="text-foreground/80">{offer.category}</span>
@@ -135,14 +129,20 @@ const LocationsPage = () => {
                     key={location.city}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: 0.3 + index * 0.05 }}
+                    transition={{ duration: 0.4 }}
                     className="p-4 bg-background border border-border/30 rounded-lg text-center hover:border-gold/30 transition-colors"
                   >
                     <MapPin className="w-5 h-5 text-gold mx-auto mb-2" />
                     <h3 className="font-medium text-foreground">{location.city}</h3>
-                    <p className="text-foreground/50 text-xs mt-1">
-                      {location.offers.length} {location.offers.length === 1 ? 'service' : 'services'}
-                    </p>
+                    <ul className="mt-2 space-y-1">
+                      {location.offers.map((offer) => (
+                        <li key={offer.href}>
+                          <Link to={offer.href} className="text-xs text-foreground/60 hover:text-gold underline">
+                            {offer.category}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   </motion.div>
                 ))}
               </div>

@@ -12,6 +12,7 @@ import categoryCars from "@/assets/category-exotic-cars.jpg";
 import categoryProperties from "@/assets/category-properties.jpg";
 import categoryBusiness from "@/assets/category-business.jpg";
 import PageHead from "@/components/seo/PageHead";
+import { SERVICE_LOCATIONS } from "../../shared/service-locations";
 
 const categoryImages: Record<string, string> = {
   "private-air": categoryAir,
@@ -89,7 +90,7 @@ const AccessPage = () => {
                         {category.description}
                       </p>
                       <div className="flex items-center gap-2 text-gold font-medium text-sm group-hover:gap-3 transition-all">
-                        <span>{category.offers.length === 0 ? "Request Private Access" : category.offers.every((o) => o.isListing) ? `Explore ${category.offers.length} ${category.offers.length === 1 ? "Listing" : "Listings"}` : `Explore ${category.offers.length} ${category.offers.some((o) => o.isListing) ? "Options" : "Locations"}`}</span>
+                        <span>{`Explore ${SERVICE_LOCATIONS[category.id]?.length ?? 0} Locations`}</span>
                         <ArrowRight className="w-4 h-4" />
                       </div>
                     </div>
