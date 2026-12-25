@@ -29,10 +29,15 @@ const LeadForm = ({ offer, offerCity, variant = "default", notify = false }: Lea
 
   // Which questions to ask comes from the page: category pages and the pages beneath them.
   const slug = formSlugForPath(location.pathname);
-  // These pages are for buying and renting; sellers are sent to the Partners page.
-  const base = slug ? CATEGORY_FORMS[slug] : undefined;
-  const config = base && !notify ? { ...base, intents: base.intents.filter((i) => i.value !== "Sell") } : undefined;
   const onCategoryHub = location.pathname.split("/").filter(Boolean).length === 1;
+  // Service pages are for buying and renting; sellers are sent to the Partners page. The business
+  // industry pages are the exception: they are written for owners, so they keep "Sell".
+  const base = slug ? CATEGORY_FORMS[slug] : undefined;
+  const ownersPage =
+    slug === "business-acquisitions" &&
+    !onCategoryHub &&
+    !publishedListings().some((l) => l.categorySlug === slug && location.pathname.includes(`/${l.slug}`));
+  const config = base && !notify ? { ...base, intents: ownersPage ? base.intents : base.intents.filter((i) => i.value !== "Sell") } : undefined;
   // A single choice needs no asking; on a listing's own page the visitor is most likely buying it.
   const defaultIntent = notify
     ? NOTIFY_INTENT
@@ -315,7 +320,7 @@ const LeadForm = ({ offer, offerCity, variant = "default", notify = false }: Lea
         )}
       </button>
 
-      {slug && slug !== "properties" && !notify && (
+      {slug && slug !== "properties" && !ownersPage && !notify && (
         <p className="text-center text-sm text-muted-foreground">
           Selling or listing?{" "}
           <Link to="/partners/#sell" className="text-gold underline">
