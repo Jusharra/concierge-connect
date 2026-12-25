@@ -57,7 +57,7 @@ export type QuoteInput = z.infer<typeof quoteSchema>;
 export type QuoteResult =
   | { status: 200; body: { ok: true } }
   | { status: 400; body: { ok: false; error: string; fields?: Record<string, string> } }
-  | { status: 502; body: { ok: false; error: string } };
+  | { status: 502; body: { ok: false; error: string; code: string } };
 
 export const leadsConfigFromEnv = (env: Record<string, string | undefined> = process.env): AirtableConfig | null => {
   const pat = env.AIRTABLE_PAT?.trim();
@@ -168,6 +168,8 @@ export const handleQuote = async (
     .join("\n");
 
   let saved = false;
+  // Why a save failed, safe to return: the HTTP status from Airtable, never any message text.
+  let failure = "not_configured";
   let recordId: string | undefined;
   let noteId: string | undefined;
 
@@ -197,6 +199,7 @@ export const handleQuote = async (
       recordId = rec.id;
       saved = true;
     } catch (e) {
+      failure = `airtable_${(e as Error).message.match(/-> (\d{3})/)?.[1] ?? "unreachable"}`;
       console.error("[quote-request] Airtable write failed:", (e as Error).message);
     }
   } else {
@@ -223,7 +226,7 @@ export const handleQuote = async (
   });
 
   if (!saved) {
-    return { status: 502, body: { ok: false, error: "We could not save your request. Please try again or call us." } };
+    return { status: 502, body: { ok: false, error: "We could not save your request. Please try again or call us.", code: failure } };
   }
   return { status: 200, body: { ok: true } };
 };

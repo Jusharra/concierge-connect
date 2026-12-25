@@ -195,7 +195,9 @@ describe("quote-request", () => {
   it("reports failure when the save fails, even if Make would accept it", async () => {
     vi.stubEnv("MAKE_WEBHOOK_URL", MAKE);
     stubFetch({ fail: "quote" });
-    expect((await handleQuote(base, { cfg })).status).toBe(502);
+    const r = await handleQuote(base, { cfg });
+    expect(r.status).toBe(502);
+    expect((r as any).body.code).toBe("airtable_403");
   });
 
   it("reports failure when the note save fails, and writes no Quote Request", async () => {
@@ -207,6 +209,6 @@ describe("quote-request", () => {
 
   it("reports failure when the token is missing", async () => {
     stubFetch();
-    expect((await handleQuote(base, { cfg: null })).status).toBe(502);
+    expect(((await handleQuote(base, { cfg: null })) as any).body.code).toBe("not_configured");
   });
 });
