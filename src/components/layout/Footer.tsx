@@ -58,7 +58,7 @@ const Footer = () => {
           <div>
             <h4 className="font-serif text-lg font-medium text-foreground mb-6">Popular Cities</h4>
             <ul className="flex flex-col gap-3">
-              {["Miami", "Los Angeles", "New York", "Aspen", "Monaco"].map((city) => (
+              {["Miami", "Los Angeles", "New York", "Houston", "Scottsdale"].map((city) => (
                 <li key={city}>
                   <span className="text-sm text-muted-foreground">{city}</span>
                 </li>

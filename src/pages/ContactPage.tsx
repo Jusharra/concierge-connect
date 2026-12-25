@@ -103,7 +103,7 @@ const ContactPage = () => {
                         <p className="text-sm text-muted-foreground mb-1">Service Areas</p>
                         <p className="text-foreground font-medium">Global Coverage</p>
                         <p className="text-sm text-muted-foreground">
-                          Primary hubs: Miami • Los Angeles • New York • Monaco
+                          Primary hubs: Miami • Los Angeles • New York • Houston
                         </p>
                       </div>
                     </div>
