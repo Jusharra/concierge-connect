@@ -35,7 +35,8 @@ const ListingPage = ({ listing }: { listing: ListingData }) => {
         description={listingDescription(listing)}
         path={path}
         image={image}
-        jsonLd={[listingLd(listing, categoryName), breadcrumbLd(crumbs)]}
+        noindex={listing.sample}
+        jsonLd={listing.sample ? [] : [listingLd(listing, categoryName), breadcrumbLd(crumbs)]}
       />
 
       <section className="relative min-h-[60vh] flex items-center">

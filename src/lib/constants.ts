@@ -37,6 +37,8 @@ export interface Offer {
   image?: string;
   /** True for real-inventory listings (shown as price cards), false/absent for city or market pages. */
   isListing?: boolean;
+  /** A placeholder listing: shown, but kept out of search engines. */
+  isSample?: boolean;
 }
 
 export interface Category {

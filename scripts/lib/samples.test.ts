@@ -3,14 +3,14 @@ import { shouldAddSamples } from "./samples";
 import samples from "../seed-data/sample-listings.json";
 
 describe("placeholder listings", () => {
-  it("never appear on a production build, even if asked for", () => {
+  it("appear on production only when switched on", () => {
     expect(shouldAddSamples({ CONTEXT: "production" })).toBe(false);
-    expect(shouldAddSamples({ CONTEXT: "production", SHOW_SAMPLE_LISTINGS: "1" })).toBe(false);
+    expect(shouldAddSamples({ CONTEXT: "production", SHOW_SAMPLE_LISTINGS: "1" })).toBe(true);
     expect(shouldAddSamples({})).toBe(false);
   });
-  it("appear on previews", () => {
+  it("appear on previews unless switched off", () => {
     expect(shouldAddSamples({ CONTEXT: "deploy-preview" })).toBe(true);
-    expect(shouldAddSamples({ SHOW_SAMPLE_LISTINGS: "1" })).toBe(true);
+    expect(shouldAddSamples({ CONTEXT: "deploy-preview", SHOW_SAMPLE_LISTINGS: "0" })).toBe(false);
   });
   it("cover every category with 2 or 3 clearly labelled entries", () => {
     const byCategory = new Map<string, number>();

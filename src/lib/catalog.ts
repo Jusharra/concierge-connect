@@ -44,7 +44,7 @@ export const findListing = (categoryId: string, slug: string): ListingData | und
  * until then the hub still renders (so the nav and URL work) but is noindex and left out of the sitemap.
  */
 export const categoryIsIndexable = (cat: Pick<Category, "id" | "listingBased" | "offers">): boolean =>
-  !cat.listingBased || cat.offers.length > 0;
+  !cat.listingBased || cat.offers.some((o) => !o.isSample);
 
 export const DATA: SiteData = {
   assetTypes: assetsJson as unknown as AssetTypeData[],
@@ -165,6 +165,7 @@ export const buildCategories = (legacy: Category[]): Category[] =>
         irresistibleOffer: l.offerText || undefined,
         image: l.photoUrl || undefined,
         isListing: true,
+        isSample: l.sample,
       }));
     if (!asset?.bookable && listings.length === 0) return cat;
     return { ...cat, offers: [...offers, ...listings] };

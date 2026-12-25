@@ -17,6 +17,9 @@ export const categoryStaticPaths = (): string[] => LEGACY_CATEGORIES.map((c) => 
 export const offerStaticPaths = (): string[] =>
   CATEGORIES.flatMap((c) => c.offers.map((o) => `${c.id}/${o.slug}`));
 
+const samplePaths = (): Set<string> =>
+  new Set(CATEGORIES.flatMap((c) => c.offers.filter((o) => o.isSample).map((o) => `${c.id}/${o.slug}`)));
+
 export const assetHubStaticPaths = (): string[] => assetHubs().map((h) => `services/${h.asset.slug}`);
 
 export const packageStaticPaths = (): string[] =>
@@ -56,7 +59,7 @@ export const getManifest = (): ManifestEntry[] => [
     path: `/${p}/`,
     changefreq: "monthly" as const,
     priority: 0.7,
-    indexable: true,
+    indexable: !samplePaths().has(p),
   })),
   ...packageStaticPaths().map((p) => ({
     path: `/${p}/`,
