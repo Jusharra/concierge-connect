@@ -226,6 +226,9 @@ const candidateOf = (r: AirtableRecord): ListingCandidate => ({
   summary: str(r.fields[F.listings.summary]),
 });
 
+/** Statuses that appear on the site. "Coming Soon" rows are labelled and kept out of search results. */
+const PUBLISHED_STATUSES = ["Live", "Coming Soon"];
+
 /** Why a Live listing is not published (empty = fine). A Live row must not publish half-finished. */
 export const listingProblems = (c: ListingCandidate): string[] => {
   const out: string[] = [];
@@ -242,7 +245,7 @@ export const transformListings = (rows: AirtableRecord[]): ListingData[] => {
   const out: ListingData[] = [];
   for (const r of rows) {
     const c = candidateOf(r);
-    if (c.status !== "Live" || listingProblems(c).length > 0) continue;
+    if (!PUBLISHED_STATUSES.includes(c.status) || listingProblems(c).length > 0) continue;
     const key = `${c.categorySlug}/${c.slug}`;
     if (seen.has(key)) continue; // duplicate slug: first row wins
     seen.add(key);
@@ -251,6 +254,7 @@ export const transformListings = (rows: AirtableRecord[]): ListingData[] => {
       id: r.id,
       slug: c.slug,
       name: c.name,
+      ...(c.status === "Coming Soon" ? { sample: true } : {}),
       categorySlug: c.categorySlug,
       region: str(r.fields[F.listings.region]),
       price,
@@ -270,11 +274,11 @@ export const transformListings = (rows: AirtableRecord[]): ListingData[] => {
   return out.sort((a, b) => `${a.categorySlug}/${a.slug}`.localeCompare(`${b.categorySlug}/${b.slug}`));
 };
 
-/** Live rows that were NOT published, with the reason, so a "Live" listing never silently disappears. */
+/** Live or Coming Soon rows that were NOT published, with the reason, so a "Live" listing never silently disappears. */
 export const skippedListings = (rows: AirtableRecord[]): { name: string; reasons: string[] }[] =>
   rows
     .map((r) => candidateOf(r))
-    .filter((c) => c.status === "Live")
+    .filter((c) => PUBLISHED_STATUSES.includes(c.status))
     .map((c) => ({ name: c.name || "(unnamed)", reasons: listingProblems(c) }))
     .filter((x) => x.reasons.length > 0);
 
@@ -289,7 +293,7 @@ export const soldListingRedirects = (rows: AirtableRecord[]): RedirectData[] =>
 export const listingCopyWarnings = (rows: AirtableRecord[]): string[] => {
   const warnings: string[] = [];
   for (const r of rows) {
-    if (str(r.fields[F.listings.status]) !== "Live") continue;
+    if (!PUBLISHED_STATUSES.includes(str(r.fields[F.listings.status]))) continue;
     const name = str(r.fields[F.listings.name]) || r.id;
     const text = [F.listings.summary, F.listings.description, F.listings.highlights, F.listings.offerText, F.listings.priceOverride]
       .map((f) => str(r.fields[f]))

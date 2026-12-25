@@ -60,8 +60,8 @@ export const LEGACY_CATEGORIES: Category[] = [
   {
     id: "private-air",
     name: "Private Air",
-    tagline: "Buy and Sell Aircraft",
-    description: "Buy or sell a private aircraft. Tell us what you fly or what you are looking for.",
+    tagline: "Aircraft for Sale",
+    description: "Find your next private aircraft. Tell us what you are looking for.",
     href: "/private-air",
     offers: [
       {
@@ -213,7 +213,7 @@ export const LEGACY_CATEGORIES: Category[] = [
     id: "yachts",
     name: "Yachts",
     tagline: "Command the Seas",
-    description: "Buy, rent or sell a yacht. Tell us the vessel or trip you have in mind.",
+    description: "Buy or rent a yacht. Tell us the vessel or trip you have in mind.",
     href: "/yachts",
     offers: [
       {
@@ -372,7 +372,7 @@ export const LEGACY_CATEGORIES: Category[] = [
     id: "exotic-cars",
     name: "Exotic Cars",
     tagline: "Drive the Exceptional",
-    description: "Buy, rent or sell an exotic car. Tell us the car or dates you have in mind.",
+    description: "Buy or rent an exotic car. Tell us the car or dates you have in mind.",
     href: "/exotic-cars",
     offers: [
       {

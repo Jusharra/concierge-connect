@@ -40,6 +40,10 @@ main:has(.voyage){padding-top:0}
 .actions svg,.mast svg,.plate svg,.chapter svg{transition:transform .35s}
 .actions a:hover svg,.mast-tools a:hover svg,.plate:hover svg{transform:translate(3px,-3px)}
 .actions a:last-child:hover svg{transform:translateY(5px)}
+.actions{flex-wrap:wrap;row-gap:12px}
+.actions .concierge{gap:10px;padding:11px 24px;border:1px solid rgba(233,207,160,.55);border-radius:99px}
+.actions .concierge:hover svg{transform:none}
+.story p.under{margin-top:16px;font-size:14px;opacity:.85}
 .scene-bar{justify-content:space-between;border-top:1px solid #ffffff44;gap:18px}
 .scene-choices{gap:clamp(14px,1.9vw,34px)}
 .scene-choices button{position:relative;color:#ffffffba;font-size:14px;gap:12px;padding:34px 0;transition:color .3s}

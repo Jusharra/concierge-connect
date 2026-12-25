@@ -52,6 +52,8 @@ const budget: FieldDef = { name: "budget", label: "Budget or asking price", type
 const location: FieldDef = { name: "location", label: "Location", type: "text" };
 
 export const NOTE_INTENT = "My note";
+/** Asked from a Coming Soon listing: name and contact details only. */
+export const NOTIFY_INTENT = "Tell me when it's available";
 export const PROPERTY_INTENT = "A property or terms";
 
 export const NOTE_FIELDS: FieldDef[] = [
