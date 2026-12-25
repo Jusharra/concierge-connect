@@ -1,13 +1,13 @@
 import { useParams, Link } from "react-router-dom";
 import NotFound from "./NotFound";
-import { bookableCategoryIds, categoryIsIndexable } from "@/lib/catalog";
+import { categoryIsIndexable } from "@/lib/catalog";
 import { motion } from "framer-motion";
 import { ArrowRight, Phone } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import SectionHeading from "@/components/ui/SectionHeading";
 import OfferCard from "@/components/ui/OfferCard";
 import CityCard from "@/components/ui/CityCard";
-import LeadForm from "@/components/ui/LeadForm";
+import LeadForm, { QUOTE_INTENT_EVENT } from "@/components/ui/LeadForm";
 import { SITE_NAME, PHONE_NUMBER, PHONE_HREF, CATEGORIES } from "@/lib/constants";
 import { getOfferImage } from "@/lib/offerImages";
 
@@ -18,6 +18,7 @@ import exoticCarsImage from "@/assets/category-exotic-cars.jpg";
 import propertiesImage from "@/assets/category-properties.jpg";
 import businessImage from "@/assets/category-business.jpg";
 import PageHead from "@/components/seo/PageHead";
+import { NOTE_INTENT, PROPERTY_INTENT } from "../../shared/quote-fields";
 
 const categoryImages: Record<string, string> = {
   "private-air": privateAirImage,
@@ -28,6 +29,16 @@ const categoryImages: Record<string, string> = {
   // Placeholder until a dedicated Private Islands photo exists
   "private-islands": propertiesImage,
 };
+
+// Intro beside the quote form, for the pages whose offer changed. Others keep their own wording.
+const quoteIntro: Record<string, string> = {
+  "private-air": "Tell us what you fly or what you are looking for, and we will come back to you with next steps.",
+  yachts: "Buy, rent or sell: tell us the vessel or trip you have in mind and we will come back to you with options.",
+  "exotic-cars": "Buy, rent or sell: tell us the car or dates you have in mind and we will come back to you with options.",
+  properties: "Receiving payments on a property you sold? Send us your note details. To ask about a property or selling on terms, choose that option instead.",
+};
+
+const chooseIntent = (intent: string) => () => window.dispatchEvent(new CustomEvent(QUOTE_INTENT_EVENT, { detail: intent }));
 
 const CategoryPage = () => {
   const { categoryId } = useParams<{ categoryId: string }>();
@@ -83,11 +94,40 @@ const CategoryPage = () => {
               <p className="text-gold text-lg font-medium mb-4">{category.tagline}</p>
               <p className="body-large mb-8">{category.description}</p>
 
-              <div className="flex flex-col sm:flex-row gap-4">
-                <a href="#offers" className="luxury-btn-primary">
-                  View Offers
-                  <ArrowRight className="w-5 h-5" />
-                </a>
+              {category.id === "private-air" && (
+                <p className="text-muted-foreground mb-8">
+                  Want to live by the runway? Ask about airpark (fly-in) communities.{" "}
+                  <Link to="/properties/" className="text-gold hover-gold underline">
+                    See properties
+                  </Link>
+                </p>
+              )}
+
+              {category.id === "properties" && (
+                <p className="text-muted-foreground mb-8">
+                  Receiving payments on a property you sold and would rather have a lump sum? Send us the details.
+                </p>
+              )}
+
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 [&>a]:whitespace-nowrap">
+                {category.id === "private-air" && (
+                  <a href="#quote-form" className="luxury-btn-primary">
+                    Get a quote
+                    <ArrowRight className="w-5 h-5" />
+                  </a>
+                )}
+                {category.id === "properties" && (
+                  <a href="#quote-form" className="luxury-btn-primary" onClick={chooseIntent(NOTE_INTENT)}>
+                    Get a quote for your note
+                    <ArrowRight className="w-5 h-5" />
+                  </a>
+                )}
+                {category.id !== "private-air" && (
+                  <a href="#offers" className={category.id === "properties" ? "luxury-btn-outline" : "luxury-btn-primary"}>
+                    View Offers
+                    <ArrowRight className="w-5 h-5" />
+                  </a>
+                )}
                 <a href={PHONE_HREF} className="luxury-btn-outline">
                   <Phone className="w-5 h-5" />
                   {PHONE_NUMBER}
@@ -97,7 +137,8 @@ const CategoryPage = () => {
           </div>
         </section>
 
-        {/* Offers Section */}
+        {/* Offers Section (Private Air now sells and lists aircraft, so an empty "by city" list is not shown) */}
+        {!(category.id === "private-air" && category.offers.length === 0) && (
         <section id="offers" className="section-padding bg-gradient-dark">
           <div className="container-luxury">
             <SectionHeading
@@ -166,9 +207,24 @@ const CategoryPage = () => {
             </div>
           </div>
         </section>
+        )}
 
-        {/* Contact Form Section */}
-        <section className="section-padding bg-charcoal">
+        {category.id === "properties" && (
+          <section className="section-padding bg-background">
+            <div className="container-luxury max-w-3xl text-center">
+              <h2 className="heading-section text-foreground mb-4">Thinking of selling on terms?</h2>
+              <p className="body-large mb-8">
+                You can sell your property and have the buyer pay you over time, instead of all at once. Ask us how it works.
+              </p>
+              <a href="#quote-form" className="luxury-btn-outline" onClick={chooseIntent(PROPERTY_INTENT)}>
+                Ask about selling on terms
+              </a>
+            </div>
+          </section>
+        )}
+
+        {/* Quote Form Section */}
+        <section id="quote-form" className="section-padding bg-charcoal scroll-mt-20">
           <div className="container-luxury">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
               <motion.div
@@ -181,14 +237,12 @@ const CategoryPage = () => {
                   Get Started
                 </span>
                 <h2 className="heading-section text-foreground mb-4">
-                  {category.listingBased ? `Ask About ${category.name}` : `Request ${category.name} Access`}
+                  {category.listingBased ? `Ask About ${category.name}` : quoteIntro[category.id] ? "Get a quote" : `Request ${category.name} Access`}
                 </h2>
                 <p className="body-large mb-6">
                   {category.listingBased
                     ? "Tell us which island you are interested in, or what you are looking for, and we will come back with details."
-                    : bookableCategoryIds().includes(category.id)
-                    ? `Tell us about your ${category.name.toLowerCase()} plans and we will come back with confirmed options and pricing. Reserve with a deposit where available, or request a quote.`
-                    : `Submit your requirements and our concierge team will connect you with verified partners who can fulfill your ${category.name.toLowerCase()} needs.`}
+                    : quoteIntro[category.id] ?? `Submit your requirements and our concierge team will connect you with verified partners who can fulfill your ${category.name.toLowerCase()} needs.`}
                 </p>
                 
                 <div className={`space-y-4 mb-8 ${category.listingBased ? "hidden" : ""}`}>

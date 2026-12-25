@@ -1,7 +1,7 @@
 /**
  * POST /api/quote-request
- * Creates the Customer + Leads & Bookings row in Airtable (server-side token) and forwards to the
- * Make.com webhook. Same-origin only; honeypot + rate limiting; never returns internal record IDs.
+ * Saves a row in the Quote Requests table (plus Note Leads for note requests) with the server-side
+ * token, and forwards to Make.com when configured. Honeypot + rate limiting; no record IDs returned.
  */
 import { clientIp, json, makeLimiter, readJson } from "./lib/http";
 import { handleQuote } from "./lib/quote";
